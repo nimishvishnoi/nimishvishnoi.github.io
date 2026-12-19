@@ -1,3 +1,4 @@
+import { resumeFileUrl } from '../../src/constants/site';
 import contactContext from '../context/contact.md';
 import profileContext from '../context/profile.md';
 import projectsContext from '../context/projects.md';
@@ -543,6 +544,20 @@ async function handleRequest(request: Request, env: AssistantEnv): Promise<Respo
 
   try {
     const query = body.query.trim();
+    if (
+      /\b(?:resume|cv)\b|\brésumé(?=\s|$|[?.!])/iu.test(query) &&
+      !UNRELATED_TASK_PATTERN.test(query) &&
+      !/\b(?:skills?|experience|education|projects?|achievements?)\b/iu.test(query)
+    ) {
+      return jsonResponse(
+        {
+          answer: '[Download Nimish’s résumé (PDF)](' + new URL(resumeFileUrl, origin).href + ')',
+          category: 'contact',
+        },
+        200,
+        origin
+      );
+    }
     const category = await resolveQuestionCategory(query, env);
     const context = category === 'out_of_scope' ? '' : (retrieveContext(query, category) ?? '');
     const answer = await generateAnswer(query, category, context, env);

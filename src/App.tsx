@@ -25,6 +25,11 @@ import { PersonalAssistant } from './components/PersonalAssistant';
 
 const AppContent: React.FC = () => {
   const { activeSection } = useScrollSpy(sectionIds);
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    const target = hash === 'portfolio' ? 'projects' : hash;
+    if (sectionIds.some((id) => id === target)) document.getElementById(target)?.scrollIntoView();
+  }, []);
   const { mobileNavOpen, toggleMobileNav, closeMobileNav } = useMobileNav();
   const { darkMode, toggleDarkMode } = useDarkMode();
   const { state, dispatch } = useAppState();

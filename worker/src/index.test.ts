@@ -28,6 +28,16 @@ function request(
 }
 
 describe('portfolio assistant Worker', () => {
+  it.each(['Download resume', 'Share his CV', 'résumé'])(
+    'links the public PDF for %s',
+    async (query) => {
+      const response = await worker.fetch(
+        request(JSON.stringify({ query }), undefined, query),
+        env
+      );
+      expect(await response.text()).toContain(env.ALLOWED_ORIGIN + '/Nimish_Resume.pdf');
+    }
+  );
   it('keeps skills and projects in their dedicated context documents', () => {
     expect(profileContext).not.toContain('## Technical skills and competencies');
     expect(profileContext).not.toContain('## Selected projects');
