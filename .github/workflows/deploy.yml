@@ -168,12 +168,6 @@ jobs:
           node-version-file: '.nvmrc'
           package-manager-cache: false
 
-      - name: Verify retiring credential identity
-        env:
-          RETIRING_KEY_ID: ${{ fromJSON(secrets.FIREBASE_SERVICE_ACCOUNT_JSON).private_key_id }}
-        run: |
-          test "$(printf '%s' "$RETIRING_KEY_ID" | sha256sum | cut -d' ' -f1)" = 0678ce931616103bca778aa605f689d3a5a7942d58a84b26e6d0b47561542a10
-
       - name: Authenticate Firebase claims publisher
         id: claims
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
