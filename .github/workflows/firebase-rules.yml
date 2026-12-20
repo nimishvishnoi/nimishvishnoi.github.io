@@ -1,0 +1,49 @@
+name: Deploy Firebase rules
+
+on:
+  push:
+    branches: ['main']
+    paths: ['database.rules.json', 'firestore.rules', 'firebase.json', '.firebaserc']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-rules
+
+jobs:
+  rules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install verified Firebase CLI
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o "$RUNNER_TEMP/firebase" \
+            https://github.com/firebase/firebase-tools/releases/download/v16.0.1/firebase-tools-linux
+          echo "78207532fd321d63dece43cb0a226fb21bb507af6981f4d26b58eb1577e0d4cf  $RUNNER_TEMP/firebase" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/firebase"
+
+      - name: Publish Firebase rules
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          RULES_ACCOUNT: ${{ secrets.FIREBASE_RULES_SERVICE_ACCOUNT_JSON }}
+          LEGACY_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RULES_ACCOUNT" ]]; then
+            credentials="$(mktemp)"
+            trap 'rm -f "$credentials"' EXIT
+            printf '%s' "$RULES_ACCOUNT" > "$credentials"
+            export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          else
+            export FIREBASE_TOKEN="${LEGACY_TOKEN:?Missing rules deploy credentials}"
+          fi
+          unset RULES_ACCOUNT LEGACY_TOKEN
+          "$RUNNER_TEMP/firebase" deploy --non-interactive --only database:rules,firestore:rules --project "$FIREBASE_PROJECT_ID"

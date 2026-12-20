@@ -168,14 +168,7 @@ jobs:
           node-version-file: '.nvmrc'
           package-manager-cache: false
 
-      - name: Install verified Firebase CLI
-        run: |
-          curl --fail --silent --show-error --location --retry 3 -o "$RUNNER_TEMP/firebase" \
-            https://github.com/firebase/firebase-tools/releases/download/v16.0.1/firebase-tools-linux
-          echo "78207532fd321d63dece43cb0a226fb21bb507af6981f4d26b58eb1577e0d4cf  $RUNNER_TEMP/firebase" | sha256sum --check
-          chmod 700 "$RUNNER_TEMP/firebase"
-
-      - name: Deploy Firebase rules and sync admin claims
+      - name: Sync Firebase admin claims
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
@@ -187,7 +180,6 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$credentials"
           unset FIREBASE_SERVICE_ACCOUNT_JSON
           export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
-          "$RUNNER_TEMP/firebase" deploy --non-interactive --only database:rules,firestore:rules --project "$FIREBASE_PROJECT_ID"
           token="$(gcloud auth application-default print-access-token)"
           echo "::add-mask::$token"
           FIREBASE_ACCESS_TOKEN="$token" node scripts/set-admin-claims.mjs
