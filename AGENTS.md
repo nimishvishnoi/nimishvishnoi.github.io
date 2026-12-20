@@ -193,7 +193,7 @@ See README.md [Contact Form Security](README.md#contact-form-security) section f
 ### Firebase Issues
 
 - ❌ **Placeholder env vars**: If `VITE_FIREBASE_API_KEY` is set to a placeholder value (e.g., `your_api_key`), Firebase will appear configured but requests will fail silently. Check [env.ts](src/utils/env.ts) for placeholder detection logic.
-- ❌ **Missing FIREBASE_TOKEN**: When deploying `database.rules.json` via GitHub Actions, the `FIREBASE_TOKEN` secret must be set.
+- Firebase rules use GitHub OIDC and Google Workload Identity Federation. Keep the rules workflow on main with the github-pages environment and id-token write permission.
 - ✅ **Graceful degradation**: Contact form degrades gracefully when Firebase is disabled; portfolio still loads.
 
 ### Build Issues

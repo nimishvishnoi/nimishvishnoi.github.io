@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: firebase-rules
@@ -30,20 +31,16 @@ jobs:
           echo "78207532fd321d63dece43cb0a226fb21bb507af6981f4d26b58eb1577e0d4cf  $RUNNER_TEMP/firebase" | sha256sum --check
           chmod 700 "$RUNNER_TEMP/firebase"
 
+      - name: Authenticate rules publisher
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: nimish-resume
+          workload_identity_provider: projects/356798892719/locations/global/workloadIdentityPools/portfolio-rules/providers/github
+          service_account: portfolio-rules@nimish-resume.iam.gserviceaccount.com
+
       - name: Publish Firebase rules
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          RULES_ACCOUNT: ${{ secrets.FIREBASE_RULES_SERVICE_ACCOUNT_JSON }}
-          LEGACY_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ -n "$RULES_ACCOUNT" ]]; then
-            credentials="$(mktemp)"
-            trap 'rm -f "$credentials"' EXIT
-            printf '%s' "$RULES_ACCOUNT" > "$credentials"
-            export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
-          else
-            export FIREBASE_TOKEN="${LEGACY_TOKEN:?Missing rules deploy credentials}"
-          fi
-          unset RULES_ACCOUNT LEGACY_TOKEN
           "$RUNNER_TEMP/firebase" deploy --non-interactive --only database:rules,firestore:rules --project "$FIREBASE_PROJECT_ID"

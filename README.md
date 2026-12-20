@@ -72,14 +72,15 @@ Portfolio content is maintained in `src/data/`.
   - `FIREBASE_SERVICE_ACCOUNT_JSON` — GitHub Environment secret containing a Firebase
     service-account JSON credential with permissions to manage Firebase Authentication
     claims
-  - `FIREBASE_RULES_SERVICE_ACCOUNT_JSON` — separate credential for deploying
-    Realtime Database and Firestore rules. Until configured, the rules job uses
-    the deprecated `FIREBASE_TOKEN` secret.
   - `FIREBASE_ADMIN_UIDS` — comma-separated Firebase Auth UIDs that should receive
     the `admin: true` custom claim
 - Production output is generated into `dist/`.
 - Firebase rules deploy separately when rules or Firebase configuration change
   on main. Use **Deploy Firebase rules** to retry a failed release.
+  GitHub OIDC and Google Workload Identity Federation provide short-lived
+  credentials for the dedicated `portfolio-rules` service account. The provider
+  checks the repository and owner IDs, workflow path, main ref, event and
+  `github-pages` environment. Update its condition before renaming the workflow.
 
   <!-- CI trigger: no-op commit to deploy updated Firebase rules -->
 
