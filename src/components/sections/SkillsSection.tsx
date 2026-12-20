@@ -38,7 +38,7 @@ export const SkillsSection: React.FC = () => {
                 {categorySkills.map((skill) => (
                   <Badge
                     key={skill.id}
-                    text={skill.name}
+                    text={skill.proficiency ? `${skill.name} · ${skill.proficiency}` : skill.name}
                     variant={
                       skill.proficiency === 'expert'
                         ? 'primary'

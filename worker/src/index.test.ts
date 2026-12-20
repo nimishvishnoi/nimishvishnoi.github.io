@@ -8,6 +8,7 @@ import worker from './index';
 const env = { ALLOWED_ORIGIN: 'https://nimishvishnoi.github.io' };
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -28,6 +29,27 @@ function request(
 }
 
 describe('portfolio assistant Worker', () => {
+  it('does not send provider credentials over HTTP', async () => {
+    const provider = vi.fn();
+    vi.stubGlobal('fetch', provider);
+    const response = await worker.fetch(request('{"query":"skills"}', undefined, 'http-provider'), {
+      ...env,
+      AI_API_KEY: 'test-key',
+      AI_API_URL: 'http://provider.example',
+    });
+    expect(response.status).toBe(200);
+    expect(provider).not.toHaveBeenCalled();
+  });
+  it.each(['Download resume', 'Share his CV', 'résumé'])(
+    'links the public PDF for %s',
+    async (query) => {
+      const response = await worker.fetch(
+        request(JSON.stringify({ query }), undefined, query),
+        env
+      );
+      expect(await response.text()).toContain(env.ALLOWED_ORIGIN + '/Nimish_Resume.pdf');
+    }
+  );
   it('keeps skills and projects in their dedicated context documents', () => {
     expect(profileContext).not.toContain('## Technical skills and competencies');
     expect(profileContext).not.toContain('## Selected projects');
@@ -346,6 +368,7 @@ describe('portfolio assistant Worker', () => {
     const providerRequest = JSON.parse(providerFetch.mock.calls[0][1].body as string) as {
       messages: Array<{ role: string; content: string }>;
     };
+    expect(providerFetch.mock.calls[0][1].redirect).toBe('error');
 
     expect(response.status).toBe(200);
     expect(payload.answer).toBe('Nimish works with React.');

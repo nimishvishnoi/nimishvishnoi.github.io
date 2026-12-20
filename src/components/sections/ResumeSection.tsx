@@ -7,12 +7,12 @@ import { SectionTitle, Card, Badge } from '@components/ui';
 import { useContent } from '@hooks/useContent';
 import { resumeFileUrl } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
-import { getTotalExperience, formatExperience, formatDate, formatDateRange } from '@/utils';
+import { formatDate, formatDateRange } from '@/utils';
+import { ProfileDetails } from './ProfileDetails';
 
 export const ResumeSection: React.FC = () => {
   const { content } = useContent();
   const { experiences, education, achievements, contactInfo, summary } = content;
-  const totalExp = getTotalExperience(experiences);
 
   return (
     <section id="resume" className="py-[5rem] px-4 scroll-mt-24 lg:scroll-mt-20">
@@ -30,29 +30,11 @@ export const ResumeSection: React.FC = () => {
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{summary.bio}</p>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Experience</p>
-                <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">
-                  {formatExperience(totalExp.years, totalExp.months)}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Location</p>
-                <p className="font-semibold text-gray-800 dark:text-white">
-                  {contactInfo.location}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Email</p>
-                <a
-                  href={`mailto:${contactInfo.email}`}
-                  className="break-all font-semibold hover:text-primary-600 smooth-transition"
-                >
-                  {contactInfo.email}
-                </a>
-              </div>
-            </div>
+            <ProfileDetails
+              contactInfo={contactInfo}
+              experiences={experiences}
+              className="space-y-4"
+            />
           </div>
         </Card>
 
