@@ -168,21 +168,30 @@ jobs:
           node-version-file: '.nvmrc'
           package-manager-cache: false
 
+      - name: Verify retiring credential identity
+        env:
+          RETIRING_KEY_ID: ${{ fromJSON(secrets.FIREBASE_SERVICE_ACCOUNT_JSON).private_key_id }}
+        run: |
+          test "$(printf '%s' "$RETIRING_KEY_ID" | sha256sum | cut -d' ' -f1)" = 0678ce931616103bca778aa605f689d3a5a7942d58a84b26e6d0b47561542a10
+
+      - name: Authenticate Firebase claims publisher
+        id: claims
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: nimish-resume
+          workload_identity_provider: projects/356798892719/locations/global/workloadIdentityPools/portfolio-claims/providers/github
+          service_account: portfolio-claims@nimish-resume.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 300s
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Sync Firebase admin claims
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_ACCESS_TOKEN: ${{ steps.claims.outputs.access_token }}
           FIREBASE_ADMIN_UIDS: ${{ secrets.FIREBASE_ADMIN_UIDS }}
-        run: |
-          set -euo pipefail
-          credentials="$(mktemp)"
-          trap 'rm -f "$credentials"' EXIT
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$credentials"
-          unset FIREBASE_SERVICE_ACCOUNT_JSON
-          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
-          token="$(gcloud auth application-default print-access-token)"
-          echo "::add-mask::$token"
-          FIREBASE_ACCESS_TOKEN="$token" node scripts/set-admin-claims.mjs
+        run: node scripts/set-admin-claims.mjs
 
       - name: Deploy to GitHub Pages
         id: deployment

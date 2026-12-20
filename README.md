@@ -69,12 +69,13 @@ Portfolio content is maintained in `src/data/`.
   - `VITE_FIREBASE_APP_ID`
   - `VITE_FIREBASE_MEASUREMENT_ID`
   - `VITE_RECAPTCHA_SITE_KEY` (optional)
-  - `FIREBASE_SERVICE_ACCOUNT_JSON` — GitHub Environment secret containing a Firebase
-    service-account JSON credential with permissions to manage Firebase Authentication
-    claims
   - `FIREBASE_ADMIN_UIDS` — comma-separated Firebase Auth UIDs that should receive
     the `admin: true` custom claim
 - Production output is generated into `dist/`.
+- On pushes to main, the Pages deployment uses GitHub OIDC and Google Workload
+  Identity Federation to obtain a five-minute access token for `portfolio-claims`.
+  Its custom role grants only `firebaseauth.users.get` and `firebaseauth.users.update`.
+  The provider is restricted to `deploy.yml` in the `github-pages` environment.
 - Firebase rules deploy separately when rules or Firebase configuration change
   on main. Use **Deploy Firebase rules** to retry a failed release.
   GitHub OIDC and Google Workload Identity Federation provide short-lived
