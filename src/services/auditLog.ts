@@ -23,11 +23,7 @@ export interface AuditLogEntry {
     | 'user_removed'
     | 'settings_changed';
   resourceType:
-    | 'admin_session'
-    | 'portfolio_content'
-    | 'contact_message'
-    | 'admin_user'
-    | 'admin_settings';
+    'admin_session' | 'portfolio_content' | 'contact_message' | 'admin_user' | 'admin_settings';
   resourceId: string;
   details?: Record<string, unknown>;
 }

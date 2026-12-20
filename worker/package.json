@@ -10,8 +10,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.5",
-    "wrangler": "^4.162.0"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": "^26.15.1"
   }
 }

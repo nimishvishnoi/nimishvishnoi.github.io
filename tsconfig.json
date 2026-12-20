@@ -24,22 +24,20 @@
     "forceConsistentCasingInFileNames": true,
 
     /* Path mapping */
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
     "paths": {
-      "@/*": ["src/*"],
-      "@components": ["src/components"],
-      "@components/*": ["src/components/*"],
-      "@hooks": ["src/hooks"],
-      "@hooks/*": ["src/hooks/*"],
-      "@data": ["src/data"],
-      "@data/*": ["src/data/*"],
-      "@types": ["src/types"],
-      "@types/*": ["src/types/*"],
-      "@styles": ["src/styles"],
-      "@styles/*": ["src/styles/*"],
-      "@services": ["src/services"],
-      "@services/*": ["src/services/*"]
+      "@/*": ["./src/*"],
+      "@components": ["./src/components"],
+      "@components/*": ["./src/components/*"],
+      "@hooks": ["./src/hooks"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@data": ["./src/data"],
+      "@data/*": ["./src/data/*"],
+      "@types": ["./src/types"],
+      "@types/*": ["./src/types/*"],
+      "@styles": ["./src/styles"],
+      "@styles/*": ["./src/styles/*"],
+      "@services": ["./src/services"],
+      "@services/*": ["./src/services/*"]
     }
   },
   "include": ["src"],

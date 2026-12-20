@@ -7,6 +7,7 @@ import { useAppState } from '../../hooks/useAppState';
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   setDoc,
   deleteDoc,
@@ -20,13 +21,7 @@ import { getDb } from '../../services/firebase.firestore';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type ContentSection =
-  | 'about'
-  | 'skills'
-  | 'projects'
-  | 'experience'
-  | 'education'
-  | 'achievements'
-  | 'contact';
+  'about' | 'skills' | 'projects' | 'experience' | 'education' | 'achievements' | 'contact';
 
 interface FirestoreDoc {
   id: string;
@@ -151,8 +146,7 @@ export function ContentEditor() {
     try {
       const db = getDb();
       if (SINGLETON_SECTIONS.includes(section)) {
-        const { getDoc, doc: firestoreDoc } = await import('firebase/firestore');
-        const snap = await getDoc(firestoreDoc(db, 'portfolio', section));
+        const snap = await getDoc(doc(db, 'portfolio', section));
         setDocs(snap.exists() ? [{ id: section, ...snap.data() }] : []);
       } else {
         const colRef = collection(db, section === 'experience' ? 'experience' : section);
