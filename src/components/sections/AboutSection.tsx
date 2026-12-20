@@ -4,6 +4,7 @@
 import React from 'react';
 import { SectionTitle, Card } from '@components/ui';
 import { useContent } from '@hooks/useContent';
+import { ProfileDetails } from './ProfileDetails';
 
 export const AboutSection: React.FC = () => {
   const { content } = useContent();
@@ -28,6 +29,11 @@ export const AboutSection: React.FC = () => {
           <p className="break-words text-gray-700 dark:text-gray-300 leading-relaxed text-base">
             {about.description}
           </p>
+          <ProfileDetails
+            contactInfo={content.contactInfo}
+            experiences={content.experiences}
+            className="mt-5 grid gap-4 border-t border-gray-200 pt-5 sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-700"
+          />
         </Card>
       </div>
     </section>
