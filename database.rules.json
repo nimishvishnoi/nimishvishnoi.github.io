@@ -9,8 +9,8 @@
     },
     "analytics": {
       "$eventType": {
-        ".write": "auth == null",
-        ".read": "auth != null",
+        ".write": "auth != null && auth.token.admin == true",
+        ".read": "auth != null && auth.token.admin == true",
         ".validate": "newData.isNumber()"
       }
     },
@@ -18,7 +18,7 @@
       "$type": {
         "$id": {
           ".read": true,
-          ".write": "auth != null"
+          ".write": "auth != null && auth.token.admin == true"
         }
       }
     },

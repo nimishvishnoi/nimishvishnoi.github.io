@@ -378,10 +378,8 @@ async function generateAnswer(
   }
 
   const endpoint = env.AI_API_URL?.trim();
-  if (!endpoint) {
-    console.error(
-      JSON.stringify({ message: 'AI_API_URL is missing while AI_API_KEY is configured' })
-    );
+  if (!endpoint || !/^https:\/\//iu.test(endpoint)) {
+    console.error(JSON.stringify({ message: 'A secure AI_API_URL is required' }));
     return deterministicFallback(category, context);
   }
 
@@ -390,6 +388,7 @@ async function generateAnswer(
   let response: Response;
   try {
     response = await fetch(endpoint, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + env.AI_API_KEY,
@@ -453,12 +452,12 @@ function checkRateLimit(request: Request): number | null {
   const key = getRateLimitKey(request);
   const current = rateLimits.get(key);
   if (!current || current.resetAt <= now) {
-    rateLimits.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    if (rateLimits.size > 1_000) {
-      for (const [entryKey, entry] of rateLimits) {
-        if (entry.resetAt <= now) rateLimits.delete(entryKey);
-      }
+    rateLimits.delete(key);
+    if (rateLimits.size >= 10_000) {
+      const oldest = rateLimits.keys().next().value;
+      if (oldest !== undefined) rateLimits.delete(oldest);
     }
+    rateLimits.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return null;
   }
   if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
