@@ -16,5 +16,10 @@
   },
   "engines": {
     "node": "^26.15.1"
+  },
+  "overrides": {
+    "cloudflare": {
+      "formdata-node": "6.0.3"
+    }
   }
 }

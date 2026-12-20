@@ -69,9 +69,9 @@ Portfolio content is maintained in `src/data/`.
   - `VITE_FIREBASE_APP_ID`
   - `VITE_FIREBASE_MEASUREMENT_ID`
   - `VITE_RECAPTCHA_SITE_KEY` (optional)
-  - `FIREBASE_TOKEN` (only needed when deploying `database.rules.json`)
   - `FIREBASE_SERVICE_ACCOUNT_JSON` — GitHub Environment secret containing a Firebase
-    service-account JSON credential with Firebase Authentication Admin permission
+    service-account JSON credential with permissions to manage Firebase Authentication
+    claims and deploy Realtime Database and Firestore rules
   - `FIREBASE_ADMIN_UIDS` — comma-separated Firebase Auth UIDs that should receive
     the `admin: true` custom claim
 - Production output is generated into `dist/`.

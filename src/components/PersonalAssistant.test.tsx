@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PersonalAssistant } from './PersonalAssistant';
+import analytics from '@services/analytics';
+
+vi.mock('@services/analytics', () => ({
+  default: { logAssistantQuestion: vi.fn().mockResolvedValue(undefined) },
+}));
 
 describe('PersonalAssistant', () => {
   beforeEach(() => {
@@ -29,6 +34,11 @@ describe('PersonalAssistant', () => {
     expect(screen.getByText('React')).toBeInTheDocument();
     expect(screen.getByText('.NET')).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
+    expect(analytics.logAssistantQuestion).toHaveBeenCalledWith(
+      'out_of_scope',
+      'answered',
+      expect.any(Number)
+    );
   });
 
   it('keeps a newline when Shift+Enter is pressed', async () => {

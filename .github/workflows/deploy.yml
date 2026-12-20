@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # This repository uses separate lockfiles, not Yarn workspaces.
+  YARN_WORKSPACES_EXPERIMENTAL: 'false'
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -70,13 +74,15 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
           cache-dependency-path: worker/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
       - run: npm run deploy -- --dry-run
 
   build:
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     name: Build GitHub Pages artifact
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -132,6 +138,7 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
 
         with:
@@ -161,34 +168,54 @@ jobs:
           node-version-file: '.nvmrc'
           package-manager-cache: false
 
-      - name: Deploy Firebase rules
+      - name: Install verified Firebase CLI
         run: |
-          npm install -g firebase-tools@16.0.1
-          PROJECT_ID="${{ secrets.VITE_FIREBASE_PROJECT_ID }}"
+          curl --fail --silent --show-error --location --retry 3 -o "$RUNNER_TEMP/firebase" \
+            https://github.com/firebase/firebase-tools/releases/download/v16.0.1/firebase-tools-linux
+          echo "78207532fd321d63dece43cb0a226fb21bb507af6981f4d26b58eb1577e0d4cf  $RUNNER_TEMP/firebase" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/firebase"
 
-          if [ -n "$PROJECT_ID" ]; then
-            firebase deploy --only database:rules,firestore:rules --project "$PROJECT_ID"
-          else
-            firebase deploy --only database:rules,firestore:rules
-          fi
+      - name: Deploy Firebase rules and sync admin claims
         env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Sync Firebase admin claims
-        run: |
-          claims_dir="$(mktemp -d)"
-          trap 'rm -rf "$claims_dir"' EXIT
-          npm init --yes --prefix "$claims_dir" >/dev/null 2>&1
-          npm install --prefix "$claims_dir" --no-package-lock firebase-admin@14.7.0
-          cp scripts/set-admin-claims.mjs "$claims_dir/set-admin-claims.mjs"
-          node "$claims_dir/set-admin-claims.mjs"
-        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           FIREBASE_ADMIN_UIDS: ${{ secrets.FIREBASE_ADMIN_UIDS }}
+        run: |
+          set -euo pipefail
+          credentials="$(mktemp)"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$credentials"
+          unset FIREBASE_SERVICE_ACCOUNT_JSON
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          "$RUNNER_TEMP/firebase" deploy --non-interactive --only database:rules,firestore:rules --project "$FIREBASE_PROJECT_ID"
+          token="$(gcloud auth application-default print-access-token)"
+          echo "::add-mask::$token"
+          FIREBASE_ACCESS_TOKEN="$token" node scripts/set-admin-claims.mjs
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          token="$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)"
+          echo "::add-mask::$token"
+          endpoint="repos/$GITHUB_REPOSITORY/pages/deployments"
+          result="$(jq -n --arg id "$ARTIFACT_ID" --arg sha "$GITHUB_SHA" --arg token "$token" \
+            '{artifact_id: ($id | tonumber), pages_build_version: $sha, oidc_token: $token}' | gh api "$endpoint" --input -)"
+          id="$(jq -er '.id // (.status_url | split("/") | last)' <<< "$result")"
+          echo "page_url=$(jq -er .page_url <<< "$result")" >> "$GITHUB_OUTPUT"
+          for attempt in {1..120}; do
+            status="$(gh api "$endpoint/$id" --jq .status)"
+            case "$status" in
+              succeed) echo "Pages deployment succeeded"; exit 0 ;;
+              *failed*|*cancelled*|*lost*|*rejected*) echo "Pages status: $status"; exit 1 ;;
+              *) echo "Pages status: $status"; sleep 5 ;;
+            esac
+          done
+          echo "Pages deployment timed out"
+          exit 1
 
   deploy-worker:
     name: Deploy Cloudflare Worker
@@ -212,7 +239,7 @@ jobs:
 
       - name: Install Worker dependencies
         working-directory: worker
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Type-check Worker
         working-directory: worker

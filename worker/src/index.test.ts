@@ -30,6 +30,7 @@ function request(
 
 describe('portfolio assistant Worker', () => {
   it('does not send provider credentials over HTTP', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const provider = vi.fn();
     vi.stubGlobal('fetch', provider);
     const response = await worker.fetch(request('{"query":"skills"}', undefined, 'http-provider'), {
@@ -39,6 +40,7 @@ describe('portfolio assistant Worker', () => {
     });
     expect(response.status).toBe(200);
     expect(provider).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('A secure AI_API_URL is required'));
   });
   it.each(['Download resume', 'Share his CV', 'résumé'])(
     'links the public PDF for %s',
@@ -222,6 +224,7 @@ describe('portfolio assistant Worker', () => {
   });
 
   it('returns grounded fallback content when Workers AI is unavailable', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const run = vi.fn().mockRejectedValue(new Error('model unavailable'));
     const response = await worker.fetch(
       request(
@@ -236,6 +239,7 @@ describe('portfolio assistant Worker', () => {
     expect(response.status).toBe(200);
     expect(payload.answer).toContain('Here’s the relevant portfolio information:');
     expect(payload.answer).toContain('C#');
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Workers AI request failed'));
   });
 
   it('returns focused context for technical skills questions', async () => {
@@ -271,6 +275,7 @@ describe('portfolio assistant Worker', () => {
   it.each(['achievements', 'list of achievements', 'achievents', 'What has he accomplished?'])(
     'retrieves achievement context for "%s"',
     async (query) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
       const run = vi
         .fn()
         .mockResolvedValueOnce({ response: 'achievements' })
@@ -283,6 +288,7 @@ describe('portfolio assistant Worker', () => {
 
       expect(response.status).toBe(200);
       expect(payload.category).toBe('achievements');
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('Workers AI request failed'));
       expect(payload.answer).toContain('Smart India Hackathon 2017');
       expect(payload.answer).toContain('Gyan Jyoti college fest');
     }
@@ -382,6 +388,7 @@ describe('portfolio assistant Worker', () => {
   });
 
   it('uses the grounded fallback when the external provider returns an error', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
 
     const response = await worker.fetch(
@@ -395,6 +402,7 @@ describe('portfolio assistant Worker', () => {
     const payload = (await response.json()) as { answer?: string };
 
     expect(response.status).toBe(200);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('"status":503'));
     expect(payload.answer).toContain('Here’s the relevant portfolio information:');
   });
 });
