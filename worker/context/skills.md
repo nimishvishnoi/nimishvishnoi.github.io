@@ -21,13 +21,17 @@
 ## Data
 
 - SQL Server
+- PostgreSQL
 - MongoDB
 
 ## Cloud and delivery
 
 - AWS
 - Azure architecture concepts
-- Git and GitHub Actions
-- Terraform
+- Git
+- Azure Pipelines
+- TeamCity
+- Site reliability engineering
+- Splunk, New Relic, and PagerDuty
 - Software testing
 - CI/CD and delivery automation
