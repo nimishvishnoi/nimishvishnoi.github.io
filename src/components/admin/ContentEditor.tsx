@@ -21,7 +21,14 @@ import { getDb } from '../../services/firebase.firestore';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type ContentSection =
-  'about' | 'skills' | 'projects' | 'experience' | 'education' | 'achievements' | 'contact';
+  | 'about'
+  | 'summary'
+  | 'skills'
+  | 'projects'
+  | 'experience'
+  | 'education'
+  | 'achievements'
+  | 'contact';
 
 interface FirestoreDoc {
   id: string;
@@ -30,6 +37,7 @@ interface FirestoreDoc {
 
 const SECTIONS: { key: ContentSection; label: string; icon: string }[] = [
   { key: 'about', label: 'About', icon: '👤' },
+  { key: 'summary', label: 'Résumé Summary', icon: '📄' },
   { key: 'contact', label: 'Contact', icon: '📬' },
   { key: 'skills', label: 'Skills', icon: '⚡' },
   { key: 'projects', label: 'Projects', icon: '🗂️' },
@@ -39,7 +47,7 @@ const SECTIONS: { key: ContentSection; label: string; icon: string }[] = [
 ];
 
 // Singleton sections stored under /portfolio/<key>
-const SINGLETON_SECTIONS: ContentSection[] = ['about', 'contact'];
+const SINGLETON_SECTIONS: ContentSection[] = ['about', 'summary', 'contact'];
 
 // ─── Field configs per section ────────────────────────────────────────────────
 
@@ -51,6 +59,11 @@ const FIELD_CONFIGS: Record<
     { key: 'title', label: 'Title', type: 'text' },
     { key: 'description', label: 'Short Description', type: 'textarea' },
     { key: 'fullDescription', label: 'Full Description (one paragraph per line)', type: 'array' },
+  ],
+  summary: [
+    { key: 'name', label: 'Name', type: 'text' },
+    { key: 'title', label: 'Professional Title', type: 'text' },
+    { key: 'bio', label: 'Résumé Bio', type: 'textarea' },
   ],
   contact: [
     { key: 'email', label: 'Email', type: 'text' },
