@@ -53,8 +53,18 @@
     { "id": "skill-17", "name": "AWS", "category": "tools", "proficiency": "advanced" },
     { "id": "skill-18", "name": "Azure Pipelines", "category": "tools", "proficiency": "advanced" },
     { "id": "skill-19", "name": "TeamCity", "category": "tools", "proficiency": "advanced" },
-    { "id": "skill-20", "name": "Software Testing", "category": "tools", "proficiency": "advanced" },
-    { "id": "skill-21", "name": "Site Reliability Engineering", "category": "tools", "proficiency": "advanced" },
+    {
+      "id": "skill-20",
+      "name": "Software Testing",
+      "category": "tools",
+      "proficiency": "advanced"
+    },
+    {
+      "id": "skill-21",
+      "name": "Site Reliability Engineering",
+      "category": "tools",
+      "proficiency": "advanced"
+    },
     { "id": "skill-22", "name": "PostgreSQL", "category": "database", "proficiency": "advanced" }
   ],
   "projects": [
