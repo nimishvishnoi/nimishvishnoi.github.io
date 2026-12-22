@@ -163,9 +163,27 @@ export const generateResumePdf = (
     y = addParagraph(doc, skillNames, y);
   });
 
+  if (y >= PAGE_HEIGHT - MARGIN - LINE_HEIGHT * 3) {
+    doc.addPage();
+    y = MARGIN;
+  }
   y = addSectionHeading(doc, 'Projects', y);
   projects.forEach((project) => {
-    y = addPageBreakIfNeeded(doc, y);
+    const techText = `Technologies: ${project.technologies.join(', ')}`;
+    const descriptionLines = doc.splitTextToSize(project.description, PAGE_WIDTH - MARGIN * 2);
+    const technologyLines = doc.splitTextToSize(techText, PAGE_WIDTH - MARGIN * 2);
+    const projectHeight =
+      LINE_HEIGHT * 2 +
+      descriptionLines.length * LINE_HEIGHT +
+      10 +
+      technologyLines.length * LINE_HEIGHT +
+      LINE_HEIGHT * 1.6;
+
+    if (y + projectHeight > PAGE_HEIGHT - MARGIN) {
+      doc.addPage();
+      y = MARGIN;
+    }
+
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.text(project.title, MARGIN, y);
@@ -174,11 +192,13 @@ export const generateResumePdf = (
     doc.setFontSize(10);
     doc.text(`${project.year} • ${project.category}`, MARGIN, y);
     y += LINE_HEIGHT;
-    y = addParagraph(doc, project.description, y);
-    const techText = project.technologies.join(', ');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text(descriptionLines, MARGIN, y);
+    y += descriptionLines.length * LINE_HEIGHT + 10;
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(10);
-    doc.text(`Technologies: ${techText}`, MARGIN, y);
+    doc.text(technologyLines, MARGIN, y);
     y += LINE_HEIGHT * 1.6;
   });
 
