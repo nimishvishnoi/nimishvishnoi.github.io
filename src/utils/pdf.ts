@@ -39,7 +39,7 @@ const addPageBreakIfNeeded = (doc: jsPDF, y: number): number => {
   return y;
 };
 
-export const generateResumePdf = (
+export const createResumePdfDocument = (
   summary: ResumeSummary,
   education: Education[],
   experiences: Experience[],
@@ -47,7 +47,7 @@ export const generateResumePdf = (
   projects: Project[],
   contactInfo: ContactInfo,
   achievements: Achievement[]
-): void => {
+): jsPDF => {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   let y = MARGIN;
 
@@ -217,5 +217,25 @@ export const generateResumePdf = (
   doc.setFontSize(12);
   doc.text('Portfolio Website: https://nimishvishnoi.github.io', MARGIN, y);
 
-  doc.save('Nimish_Vishnoi_Resume.pdf');
+  return doc;
+};
+
+export const generateResumePdf = (
+  summary: ResumeSummary,
+  education: Education[],
+  experiences: Experience[],
+  skills: Skill[],
+  projects: Project[],
+  contactInfo: ContactInfo,
+  achievements: Achievement[]
+): void => {
+  createResumePdfDocument(
+    summary,
+    education,
+    experiences,
+    skills,
+    projects,
+    contactInfo,
+    achievements
+  ).save('Nimish_Vishnoi_Resume.pdf');
 };
