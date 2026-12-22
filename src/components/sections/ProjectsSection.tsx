@@ -21,7 +21,10 @@ export const ProjectsSection: React.FC = () => {
       className="py-[5rem] px-4 bg-gray-50 dark:bg-slate-900 scroll-mt-24 lg:scroll-mt-20"
     >
       <div className="container-custom">
-        <SectionTitle title="Projects" subtitle="Showcase of work and expertise" />
+        <SectionTitle
+          title="Selected work"
+          subtitle="A selection of applications and web projects from my engineering journey."
+        />
 
         {categories.length > 2 && (
           <div
@@ -48,25 +51,32 @@ export const ProjectsSection: React.FC = () => {
             ))}
           </div>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
+        <p className="sr-only" aria-live="polite">
+          Showing {visible.length} {visible.length === 1 ? 'project' : 'projects'}.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 lg:gap-6">
           {visible.map((project, index) => (
-            <Card key={project.id} delay={(index % 2) * 0.2} className="flex flex-col">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
+            <Card
+              key={project.id}
+              delay={(index % 2) * 0.12}
+              className="group flex flex-col border border-gray-200/80 transition duration-200 hover:-translate-y-1 hover:border-primary-400/50 hover:shadow-xl hover:shadow-primary-950/5 dark:border-slate-700 dark:hover:border-primary-400/40"
+            >
+              <div className="mb-4 flex items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
                   <h3 className="text-xl font-[Raleway] font-bold text-gray-900 dark:text-white">
                     {project.title}
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 font-accent">
-                    {project.year}
-                  </p>
                 </div>
+                <span className="shrink-0 rounded-full border border-primary-500/20 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800 dark:bg-primary-400/10 dark:text-primary-200">
+                  {project.year} · {project.category === 'app' ? 'Application' : 'Web'}
+                </span>
               </div>
 
-              <p className="text-gray-700 dark:text-gray-300 mb-4 flex-1 leading-relaxed">
+              <p className="mb-5 flex-1 leading-relaxed text-gray-700 dark:text-gray-300">
                 {project.description}
               </p>
 
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div aria-label="Technologies" className="flex flex-wrap gap-2">
                 {project.technologies.map((tech) => (
                   <Badge key={tech} text={tech} variant="secondary" size="sm" />
                 ))}

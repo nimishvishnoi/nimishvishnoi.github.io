@@ -24,9 +24,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       animate={{ opacity: 1, y: 0 }}
       className="fixed top-0 left-0 right-0 h-16 bg-gradient-to-r from-primary-700 to-primary-800 dark:from-slate-800 dark:to-slate-900 text-white shadow-lg flex items-center justify-between px-3 sm:px-4 lg:hidden z-50"
     >
-      <h1 className="min-w-0 truncate font-[Raleway] font-bold text-lg sm:text-xl">
+      <a
+        href="#about"
+        className="min-w-0 truncate font-[Raleway] font-bold text-lg sm:text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
         Nimish Vishnoi
-      </h1>
+      </a>
       <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
         <button
           type="button"
