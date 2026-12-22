@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { updateSEOMetadata, seoDefaults, seoSections } from '../utils/seo';
+import { updateSEOMetadata, seoDefaults } from '../utils/seo';
 
 describe('SEO Utilities', () => {
   beforeEach(() => {
@@ -12,10 +12,17 @@ describe('SEO Utilities', () => {
     expect(seoDefaults.keywords.length).toBeGreaterThan(0);
   });
 
-  it('should have SEO sections configured', () => {
-    expect(seoSections.home).toBeDefined();
-    expect(seoSections.about).toBeDefined();
-    expect(seoSections.projects).toBeDefined();
+  it('should use the same accurate title and description across search and share tags', () => {
+    updateSEOMetadata(seoDefaults);
+    expect(document.title).toBe('Nimish Vishnoi | Staff Engineer at Nagarro');
+    expect(seoDefaults.description).toContain('8+ years');
+    expect(seoDefaults.description).toContain('C#/.NET, React and AWS');
+    expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      seoDefaults.title
+    );
+    expect(
+      document.querySelector('meta[name="twitter:description"]')?.getAttribute('content')
+    ).toBe(seoDefaults.description);
   });
 
   it('should update document title', () => {

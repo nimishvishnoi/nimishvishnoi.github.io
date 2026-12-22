@@ -12,56 +12,25 @@ export interface SEOMetadata {
 }
 
 export const seoDefaults: SEOMetadata = {
-  title: 'Nimish Vishnoi | Full Stack Developer',
+  title: 'Nimish Vishnoi | Staff Engineer at Nagarro',
   description:
-    'Full-stack developer specializing in React, TypeScript, Firebase, and cloud technologies. Explore my portfolio and projects.',
+    'Staff Engineer at Nagarro with 8+ years building full-stack applications with C#/.NET, React and AWS.',
   keywords: [
-    'full stack developer',
-    'react',
-    'typescript',
-    'firebase',
-    'web development',
-    'portfolio',
+    'Nimish Vishnoi',
+    'Staff Engineer',
+    'Full-Stack Engineering',
+    'C#',
+    '.NET',
+    'React',
+    'TypeScript',
+    'AWS',
+    'SQL Server',
+    'PostgreSQL',
+    'CI/CD',
+    'SRE',
+    'Nagarro',
   ],
   author: 'Nimish Vishnoi',
-};
-
-export const seoSections: Record<string, SEOMetadata> = {
-  home: {
-    title: 'Nimish Vishnoi | Full Stack Developer Portfolio',
-    description:
-      'Welcome to my portfolio. Full-stack developer with expertise in modern web technologies.',
-    keywords: ['portfolio', 'developer', 'full stack', 'react', 'typescript'],
-  },
-  about: {
-    title: 'About Nimish Vishnoi | Developer Profile',
-    description:
-      'Learn about my professional background, expertise, and passion for web development.',
-    keywords: ['about', 'profile', 'developer', 'experience'],
-  },
-  skills: {
-    title: 'Skills & Technologies | Nimish Vishnoi',
-    description:
-      'Comprehensive list of technical skills including React, TypeScript, Firebase, Node.js, and more.',
-    keywords: ['skills', 'technologies', 'react', 'node.js', 'firebase', 'typescript'],
-  },
-  resume: {
-    title: 'Professional Resume | Nimish Vishnoi',
-    description:
-      'Download my professional resume showcasing education, experience, and achievements.',
-    keywords: ['resume', 'cv', 'experience', 'education'],
-  },
-  projects: {
-    title: 'Portfolio Projects | Nimish Vishnoi',
-    description:
-      'Explore my recent projects and case studies demonstrating my development expertise.',
-    keywords: ['projects', 'portfolio', 'case studies', 'web applications'],
-  },
-  contact: {
-    title: 'Contact | Nimish Vishnoi',
-    description: 'Get in touch with me for collaborations, opportunities, or inquiries.',
-    keywords: ['contact', 'reach out', 'collaboration', 'inquiry'],
-  },
 };
 
 /**
@@ -107,7 +76,7 @@ export function updateSEOMetadata(metadata: SEOMetadata) {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: 'Nimish Vishnoi',
-      title: 'Full Stack Developer',
+      jobTitle: 'Staff Engineer',
       url: window.location.origin,
       ...(metadata.publishedDate && { datePublished: metadata.publishedDate }),
       ...(metadata.modifiedDate && { dateModified: metadata.modifiedDate }),

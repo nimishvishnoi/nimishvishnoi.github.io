@@ -18,7 +18,7 @@ import { sectionIds } from '@/constants/site';
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { AdminPanel } from '@components/admin/AdminPanel';
 import { MessageToast } from '@components/ui/MessageToast';
-import { updateSEOMetadata, seoDefaults, seoSections } from '@/utils/seo';
+import { updateSEOMetadata, seoDefaults } from '@/utils/seo';
 import analytics from '@services/analytics';
 import { useTranslation } from 'react-i18next';
 import { PersonalAssistant } from './components/PersonalAssistant';
@@ -37,13 +37,13 @@ const AppContent: React.FC = () => {
   const { language: i18nLanguage, changeLanguage } = i18n;
   const currentYear = new Date().getFullYear();
 
-  // Update SEO metadata when section changes
+  // The portfolio is a single page. Keep search and share metadata stable.
   useEffect(() => {
-    const sectionKey = activeSection as keyof typeof seoSections;
-    const metadata = seoSections[sectionKey] || seoDefaults;
-    updateSEOMetadata(metadata);
+    updateSEOMetadata(seoDefaults);
+  }, []);
 
-    // Log page view to analytics
+  // Retain section-level analytics independently of the document metadata.
+  useEffect(() => {
     analytics.logPageView(activeSection || 'home');
   }, [activeSection]);
 
