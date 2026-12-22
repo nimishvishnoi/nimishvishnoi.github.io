@@ -49,17 +49,17 @@ const db = getFirestore(app);
 const about = {
   title: 'About',
   description:
-    'Dynamic software engineer with a B.Tech in Computer Science and Engineering, building scalable applications across .NET, React, JavaScript, Python, SQL Server, and MongoDB.',
+    'Staff Engineer at Nagarro with 8+ years of experience building full-stack applications with C#/.NET, React, and AWS.',
   fullDescription: [
-    'I focus on delivering reliable, efficient software that solves real business problems. My day-to-day work includes backend engineering in C#/.NET, modern frontend development with React, and data-centric workflows using SQL Server and Python.',
-    'I am also experienced with cloud and delivery tooling, including AWS, GitHub Actions, and Terraform, to support stable releases and automation. I enjoy collaborating with teams, driving technical clarity, and maintaining high engineering standards.',
+    'I build C#/.NET APIs and React applications, working across database design, deployment, and production support. My database experience includes SQL Server and PostgreSQL.',
+    'I guide technical decisions and code reviews, and work with AWS, Azure Pipelines, TeamCity, and site reliability tools to support dependable releases and production operations.',
   ],
 };
 
 const summary = {
   name: 'Nimish Vishnoi',
   title: 'Staff Engineer at Nagarro',
-  bio: 'Dynamic software engineer with 7+ years of professional experience and a B.Tech in Computer Science and Engineering. Specialized in building scalable applications with C#, .NET Core, JavaScript, React, Python, and SQL Server. Strong expertise with AWS, GitHub Actions, and Terraform for deployment and automation.',
+  bio: 'Staff Engineer at Nagarro with 8+ years of full-stack engineering experience across C#/.NET, React, AWS, and databases. I build APIs and web applications, guide technical decisions and reviews, and support CI/CD and production reliability.',
 };
 
 const contact = {
@@ -93,9 +93,16 @@ const skills = [
   { id: 'skill-15', name: 'Bootstrap', category: 'frontend', proficiency: 'advanced' },
   { id: 'skill-16', name: 'Responsive Web Design', category: 'frontend', proficiency: 'advanced' },
   { id: 'skill-17', name: 'AWS', category: 'tools', proficiency: 'advanced' },
-  { id: 'skill-18', name: 'GitHub Actions', category: 'tools', proficiency: 'advanced' },
-  { id: 'skill-19', name: 'Terraform', category: 'tools', proficiency: 'advanced' },
+  { id: 'skill-18', name: 'Azure Pipelines', category: 'tools', proficiency: 'advanced' },
+  { id: 'skill-19', name: 'TeamCity', category: 'tools', proficiency: 'advanced' },
   { id: 'skill-20', name: 'Software Testing', category: 'tools', proficiency: 'advanced' },
+  {
+    id: 'skill-21',
+    name: 'Site Reliability Engineering',
+    category: 'tools',
+    proficiency: 'advanced',
+  },
+  { id: 'skill-22', name: 'PostgreSQL', category: 'database', proficiency: 'advanced' },
 ];
 
 const projects = [
@@ -187,7 +194,7 @@ const experiences = [
       'Mentor engineers through reviews, technical direction, and maintainability standards.',
       'Partner with stakeholders and engineering teams to deliver high-impact product increments.',
     ],
-    technologies: ['C#', '.NET', 'React', 'AWS', 'GitHub Actions', 'Terraform', 'SQL Server'],
+    technologies: ['C#', '.NET', 'React', 'AWS', 'SQL Server'],
   },
   {
     id: 'exp-2',
@@ -202,7 +209,7 @@ const experiences = [
       'Improved delivery confidence through CI/CD practices, automation, and technical reviews.',
       'Supported team execution through design guidance and hands-on implementation.',
     ],
-    technologies: ['C#', '.NET', 'React', 'AWS', 'GitHub Actions', 'SQL Server'],
+    technologies: ['C#', '.NET', 'React', 'AWS', 'SQL Server'],
   },
   {
     id: 'exp-3',
@@ -376,10 +383,12 @@ async function seed() {
   await seedCollection('socialLinks', socialLinks);
 
   console.log('\nAll done! Your Firestore is seeded.');
-    if (typeof globalThis.process !== 'undefined' && typeof globalThis.process.exit === 'function') globalThis.process.exit(0);
+  if (typeof globalThis.process !== 'undefined' && typeof globalThis.process.exit === 'function')
+    globalThis.process.exit(0);
 }
 
 seed().catch((err) => {
   console.error('Seed failed:', err);
-    if (typeof globalThis.process !== 'undefined' && typeof globalThis.process.exit === 'function') globalThis.process.exit(1);
+  if (typeof globalThis.process !== 'undefined' && typeof globalThis.process.exit === 'function')
+    globalThis.process.exit(1);
 });
