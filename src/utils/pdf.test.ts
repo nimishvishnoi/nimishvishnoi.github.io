@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resumePayload } from '@data/resume';
 
+const loadContentMock = vi.hoisted(() => vi.fn());
+vi.mock('@hooks/useContent', () => ({ loadPortfolioContent: loadContentMock }));
+
 const pdfMock = vi.hoisted(() => ({
   text: vi.fn(),
   addPage: vi.fn(),
@@ -78,5 +81,32 @@ describe('generateResumePdf', () => {
 
     expect(pdfMock.addPage).toHaveBeenCalled();
     expect(pdfMock.text.mock.calls.map(([text]) => text)).toContain('Long project');
+  });
+});
+
+describe('downloadGeneratedResume', () => {
+  it('exports the MBA from live content instead of the bundled education', async () => {
+    loadContentMock.mockResolvedValue({
+      ...resumePayload,
+      education: [
+        {
+          id: 'live-mba',
+          degree: 'Master of Business Administration (MBA)',
+          institution: 'Manipal University Jaipur',
+          field: 'Business Administration',
+          location: 'Online',
+          periodLabel: 'In progress',
+        },
+      ],
+    });
+    const { downloadGeneratedResume } = await import('./resume');
+    pdfMock.text.mockClear();
+    pdfMock.save.mockClear();
+
+    await expect(downloadGeneratedResume()).resolves.toBe('generated');
+    expect(pdfMock.text.mock.calls.map(([text]) => text)).toContain(
+      'Master of Business Administration (MBA)'
+    );
+    expect(pdfMock.save).toHaveBeenCalledWith('Nimish_Vishnoi_Resume.pdf');
   });
 });

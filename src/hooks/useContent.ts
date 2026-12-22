@@ -64,7 +64,7 @@ const STATIC_DEFAULTS: PortfolioContent = {
 
 let sharedContentRequest: Promise<PortfolioContent> | null = null;
 
-function loadPortfolioContent(): Promise<PortfolioContent> {
+export function loadPortfolioContent(): Promise<PortfolioContent> {
   if (!sharedContentRequest) {
     sharedContentRequest = Promise.all([
       getAbout(),

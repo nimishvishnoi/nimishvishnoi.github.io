@@ -1,5 +1,5 @@
 import { resumeFileUrl } from '@/constants/site';
-import { resumePayload } from '@data/resume';
+import { loadPortfolioContent } from '@hooks/useContent';
 
 export const downloadPredefinedResume = (): void => {
   const link = document.createElement('a');
@@ -12,7 +12,10 @@ export const downloadPredefinedResume = (): void => {
 
 export const downloadGeneratedResume = async (): Promise<'generated' | 'fallback'> => {
   try {
-    const { generateResumePdf } = await import('@/utils/pdf');
+    const [{ generateResumePdf }, resumePayload] = await Promise.all([
+      import('@/utils/pdf'),
+      loadPortfolioContent(),
+    ]);
 
     generateResumePdf(
       resumePayload.summary,
