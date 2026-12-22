@@ -9,6 +9,7 @@ import type {
   ResumeSummary,
 } from '@types';
 import { formatDateRange } from '@/utils';
+import { groupExperiencesByEmployer } from '@/utils/groupExperiences';
 
 const PAGE_WIDTH = 595;
 const PAGE_HEIGHT = 842;
@@ -100,37 +101,40 @@ export const generateResumePdf = (
   });
 
   y = addSectionHeading(doc, 'Professional Experience', y);
-  experiences.forEach((item) => {
+  groupExperiencesByEmployer(experiences).forEach((group) => {
     y = addPageBreakIfNeeded(doc, y);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.text(item.title, MARGIN, y);
-    y += LINE_HEIGHT;
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(10);
-    doc.text(`${item.company} • ${item.location}`, MARGIN, y);
-    y += LINE_HEIGHT;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.text(formatDateRange(item.startDate, item.endDate), MARGIN, y);
+    doc.text(group.company, MARGIN, y);
     y += LINE_HEIGHT;
 
-    item.description.forEach((bullet) => {
-      if (y >= PAGE_HEIGHT - MARGIN) {
-        doc.addPage();
-        y = MARGIN;
-      }
-      const lines = doc.splitTextToSize(`• ${bullet}`, PAGE_WIDTH - MARGIN * 2);
-      doc.text(lines, MARGIN, y);
-      y += lines.length * LINE_HEIGHT;
+    group.roles.forEach((item) => {
+      y = addPageBreakIfNeeded(doc, y);
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(10);
+      doc.text(`${item.title} • ${group.location}`, MARGIN, y);
+      y += LINE_HEIGHT;
+      doc.setFont('helvetica', 'normal');
+      doc.text(formatDateRange(item.startDate, item.endDate), MARGIN, y);
+      y += LINE_HEIGHT;
+
+      item.description.forEach((bullet) => {
+        if (y >= PAGE_HEIGHT - MARGIN) {
+          doc.addPage();
+          y = MARGIN;
+        }
+        const lines = doc.splitTextToSize(`• ${bullet}`, PAGE_WIDTH - MARGIN * 2);
+        doc.text(lines, MARGIN, y);
+        y += lines.length * LINE_HEIGHT;
+      });
+
+      const techText = item.technologies.join(', ');
+      y += 6;
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(10);
+      doc.text(`Technologies: ${techText}`, MARGIN, y);
+      y += LINE_HEIGHT * 1.6;
     });
-
-    const techText = item.technologies.join(', ');
-    y += 6;
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(10);
-    doc.text(`Technologies: ${techText}`, MARGIN, y);
-    y += LINE_HEIGHT * 1.6;
   });
 
   y = addSectionHeading(doc, 'Skills', y);

@@ -5,14 +5,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { SectionTitle, Card, Badge } from '@components/ui';
 import { useContent } from '@hooks/useContent';
-import { resumeFileUrl } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
 import { formatDate, formatDateRange } from '@/utils';
+import { groupExperiencesByEmployer } from '@/utils/groupExperiences';
 import { ProfileDetails } from './ProfileDetails';
 
 export const ResumeSection: React.FC = () => {
   const { content } = useContent();
   const { experiences, education, achievements, contactInfo, summary } = content;
+  const experienceGroups = groupExperiencesByEmployer(experiences);
 
   return (
     <section id="resume" className="py-[5rem] px-4 scroll-mt-24 lg:scroll-mt-20">
@@ -87,30 +88,38 @@ export const ResumeSection: React.FC = () => {
             <h3 className="text-2xl font-[Raleway] font-bold mb-6 text-primary-600 dark:text-primary-400">
               Professional Experience
             </h3>
-            {experiences.map((exp, index) => (
-              <Card key={exp.id} delay={index * 0.2} className="mb-4">
-                <h4 className="text-lg font-bold text-gray-900 dark:text-white">{exp.title}</h4>
-                <p className="text-primary-600 dark:text-primary-400 font-accent mb-2">
-                  {exp.company} • {exp.location}
+            {experienceGroups.map((group, index) => (
+              <Card key={group.company} delay={index * 0.2} className="mb-4">
+                <h4 className="text-lg font-bold text-gray-900 dark:text-white">{group.company}</h4>
+                <p className="mb-4 text-sm text-primary-600 dark:text-primary-400">
+                  {group.location}
                 </p>
-                <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                  {formatDateRange(exp.startDate, exp.endDate)}
-                </p>
+                {group.roles.map((exp) => (
+                  <div
+                    key={exp.id}
+                    className="border-t border-gray-200 py-4 first:border-0 first:pt-0 dark:border-slate-700"
+                  >
+                    <p className="text-base font-bold text-gray-900 dark:text-white">{exp.title}</p>
+                    <p className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                      {formatDateRange(exp.startDate, exp.endDate)}
+                    </p>
 
-                <ul className="space-y-2 mb-4">
-                  {exp.description.map((item, i) => (
-                    <li key={i} className="text-sm text-gray-600 dark:text-gray-400 flex gap-2">
-                      <span className="text-primary-600 dark:text-primary-400">▸</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                    <ul className="mb-4 space-y-2">
+                      {exp.description.map((item, i) => (
+                        <li key={i} className="text-sm text-gray-600 dark:text-gray-400 flex gap-2">
+                          <span className="text-primary-600 dark:text-primary-400">▸</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
 
-                <div className="flex flex-wrap gap-2">
-                  {exp.technologies.map((tech) => (
-                    <Badge key={tech} text={tech} variant="secondary" size="sm" />
-                  ))}
-                </div>
+                    <div className="flex flex-wrap gap-2">
+                      {exp.technologies.map((tech) => (
+                        <Badge key={tech} text={tech} variant="secondary" size="sm" />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </Card>
             ))}
           </div>
@@ -123,21 +132,14 @@ export const ResumeSection: React.FC = () => {
           transition={{ duration: 0.6 }}
           className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <a
-            href={resumeFileUrl}
-            download
-            className="inline-flex w-full items-center justify-center gap-2 px-8 py-3 text-center bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-accent font-bold rounded-lg hover:shadow-lg smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 sm:w-auto"
-          >
-            Download Resume PDF
-          </a>
           <button
             type="button"
             onClick={() => {
               void downloadGeneratedResume();
             }}
-            className="inline-flex w-full items-center justify-center gap-2 px-8 py-3 text-center border-2 border-primary-600 text-primary-600 hover:bg-primary-50 dark:border-primary-400 dark:text-primary-400 dark:hover:bg-slate-800 font-accent font-bold rounded-lg smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 px-8 py-3 text-center bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-accent font-bold rounded-lg hover:shadow-lg smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 sm:w-auto"
           >
-            Generate PDF From Site Content
+            Download Resume PDF
           </button>
         </motion.div>
       </div>

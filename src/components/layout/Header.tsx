@@ -4,7 +4,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { SocialLinks } from '@components/ui';
-import { downloadPredefinedResume } from '@/utils/resume';
+import { downloadGeneratedResume } from '@/utils/resume';
 import { useContent } from '@hooks/useContent';
 
 export const Header: React.FC = () => {
@@ -53,7 +53,9 @@ export const Header: React.FC = () => {
               </a>
               <button
                 type="button"
-                onClick={downloadPredefinedResume}
+                onClick={() => {
+                  void downloadGeneratedResume();
+                }}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-slate-200 underline decoration-white/30 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
               >
                 Download résumé
