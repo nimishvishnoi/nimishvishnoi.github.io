@@ -43,6 +43,8 @@ SQL Server, JavaScript, jQuery, Firebase, AWS, Azure, and React.js.
 
 ## Education
 
+- Master of Business Administration (MBA), Manipal University Jaipur, online,
+  in progress.
 - B.Tech in Computer Science and Engineering, Hindustan College of Science &
   Technology, 2014–2018.
 - Intermediate in Physics, Chemistry, and Mathematics, Morning Star, 2012–2014.

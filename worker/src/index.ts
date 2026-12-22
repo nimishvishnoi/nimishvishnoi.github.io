@@ -147,6 +147,11 @@ function splitContext(): string[] {
 
 function retrieveContext(query: string, category: QuestionCategory, limit = 3): string | null {
   if (category === 'contact') return contactContext.trim();
+  // The dedicated skills document is compact; partial ranking can omit whole skill groups.
+  if (category === 'skills') return skillsContext.trim();
+  if (category === 'education') {
+    return splitContext().find((section) => section.startsWith('## Education')) ?? null;
+  }
 
   const rawTerms = query
     .toLowerCase()
@@ -161,17 +166,10 @@ function retrieveContext(query: string, category: QuestionCategory, limit = 3): 
 
   const categorySections = splitContext().filter((section) => {
     const heading = section.split('\n', 1)[0].toLowerCase();
-    if (category === 'skills') {
-      return (
-        heading.includes('technical skills') ||
-        /^(## (backend|frontend|data|cloud and delivery))/u.test(heading)
-      );
-    }
     if (category === 'experience') {
       return heading.includes('overview') || heading === '## experience';
     }
     if (category === 'projects') return heading.includes('selected projects');
-    if (category === 'education') return heading.includes('education');
     if (category === 'achievements') return heading.includes('achievements');
     return false;
   });
@@ -233,13 +231,21 @@ function classifyQuestion(query: string): QuestionCategory {
   if (/\b(?:project|projects|built|developed|application|website)\b/u.test(normalizedQuery)) {
     return 'projects';
   }
-  if (/\b(?:skill|skills|technology|technologies|tech|expertise)\b/u.test(normalizedQuery)) {
+  if (
+    /\b(?:skill|skills|technology|technologies|tech|expertise|cloud|aws|azure|ci\/cd|pipelines?|teamcity|sre|site reliability|devops|tools?)\b/u.test(
+      normalizedQuery
+    )
+  ) {
     return 'skills';
   }
   if (/\b(?:experience|career|employment|job|role|work|title|based)\b/u.test(normalizedQuery)) {
     return 'experience';
   }
-  if (/\b(?:education|degree|study|studied|college|university)\b/u.test(normalizedQuery)) {
+  if (
+    /\b(?:education|degree|study|studied|college|university|mba|master of business administration)\b/u.test(
+      normalizedQuery
+    )
+  ) {
     return 'education';
   }
   if (/\b(?:achievement|award|recognition|hackathon)\b/u.test(normalizedQuery)) {
@@ -428,7 +434,10 @@ async function generateAnswer(
 
   if (!response.ok) {
     console.error(
-      JSON.stringify({ message: 'External AI provider returned an error', status: response.status })
+      JSON.stringify({
+        message: 'External AI provider returned an error',
+        status: response.status,
+      })
     );
     return deterministicFallback(category, context);
   }
@@ -538,7 +547,9 @@ async function handleRequest(request: Request, env: AssistantEnv): Promise<Respo
 
   if (!isChatRequest(body)) {
     return jsonResponse(
-      { error: `query must be a non-empty string of at most ${MAX_QUERY_LENGTH} characters.` },
+      {
+        error: `query must be a non-empty string of at most ${MAX_QUERY_LENGTH} characters.`,
+      },
       400,
       origin
     );
@@ -577,7 +588,9 @@ async function handleRequest(request: Request, env: AssistantEnv): Promise<Respo
       })
     );
     return jsonResponse(
-      { error: 'The assistant is temporarily unavailable. Please try again later.' },
+      {
+        error: 'The assistant is temporarily unavailable. Please try again later.',
+      },
       502,
       origin
     );
