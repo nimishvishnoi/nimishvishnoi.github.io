@@ -5,7 +5,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { FaDownload, FaMoon, FaSun } from 'react-icons/fa';
 import { navigationLinks } from '@/constants/site';
-import { downloadPredefinedResume } from '@/utils/resume';
+import { downloadGeneratedResume } from '@/utils/resume';
 
 interface NavigationProps {
   activeSection?: string;
@@ -63,7 +63,9 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className="flex w-44 items-center justify-end gap-2">
           <button
             type="button"
-            onClick={downloadPredefinedResume}
+            onClick={() => {
+              void downloadGeneratedResume();
+            }}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 font-accent font-medium text-gray-700 smooth-transition hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-gray-300 dark:hover:text-primary-400 dark:focus-visible:ring-offset-slate-900"
           >
             <FaDownload aria-hidden="true" />
