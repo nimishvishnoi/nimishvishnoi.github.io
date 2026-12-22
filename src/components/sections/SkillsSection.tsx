@@ -25,7 +25,10 @@ export const SkillsSection: React.FC = () => {
       className="py-[5rem] px-4 bg-gray-50 dark:bg-slate-900 scroll-mt-24 lg:scroll-mt-20"
     >
       <div className="container-custom">
-        <SectionTitle title="Skills" subtitle="Expertise across modern technologies" />
+        <SectionTitle
+          title="Skills"
+          subtitle="A practical toolkit across application development, data and delivery."
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
           {Object.entries(groupedSkills).map(([category, categorySkills], categoryIndex) => (
