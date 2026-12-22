@@ -1,11 +1,9 @@
-/**
- * Header Component
- */
 import React from 'react';
 import { motion } from 'framer-motion';
+import { FiArrowDownRight, FiArrowUpRight, FiCpu, FiMapPin } from 'react-icons/fi';
 import { SocialLinks } from '@components/ui';
-import { downloadGeneratedResume } from '@/utils/resume';
 import { useContent } from '@hooks/useContent';
+import { downloadGeneratedResume } from '@/utils/resume';
 
 export const Header: React.FC = () => {
   const { content } = useContent();
@@ -13,80 +11,117 @@ export const Header: React.FC = () => {
     ['GitHub', 'LinkedIn'].includes(link.platform)
   );
 
+  const openAssistant = () => window.dispatchEvent(new Event('portfolio:open-assistant'));
+
   return (
-    <header className="relative isolate overflow-hidden bg-slate-950 px-4 pb-12 pt-24 text-white sm:pb-16 lg:pt-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_22%,rgba(45,212,191,0.16),transparent_34%),radial-gradient(ellipse_at_10%_100%,rgba(59,130,246,0.13),transparent_36%)]"
-      />
-      <div className="container-custom">
-        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+    <header
+      id="top"
+      className="hero-shell relative isolate overflow-hidden px-4 pb-16 pt-28 text-white sm:px-6 sm:pb-20 sm:pt-32 lg:min-h-[min(760px,92vh)] lg:px-8 lg:pb-24 lg:pt-24"
+    >
+      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="hero-glow hero-glow--one pointer-events-none" />
+      <div aria-hidden="true" className="hero-glow hero-glow--two pointer-events-none" />
+      <div className="container-custom relative">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)] lg:gap-16">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.55 }}
             className="max-w-3xl"
           >
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary-300/25 bg-primary-300/10 px-3 py-1.5 text-sm font-semibold text-primary-200">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400" />
+            <div className="hero-kicker mb-7">
+              <span className="hero-kicker__pulse" aria-hidden="true" />
               {content.summary.title}
-            </p>
-            <h1 className="font-[Raleway] text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Nimish Vishnoi
+            </div>
+            <p className="hero-overline">Engineering for the real world</p>
+            <h1 className="mt-3 font-[Raleway] text-[clamp(3.4rem,8vw,6.7rem)] font-extrabold leading-[0.95] tracking-[-0.065em]">
+              Nimish
+              <br />
+              <span className="hero-title-accent">Vishnoi</span>
+              <span className="hero-title-period" aria-hidden="true">
+                .
+              </span>
             </h1>
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
+            <p className="mt-7 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
               I build full-stack products across C#/.NET, React and AWS, from API and data design
               through delivery and production support.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#projects"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary-500 px-5 font-bold text-slate-950 transition hover:bg-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-              >
-                Explore selected work
+
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#projects" className="button-primary">
+                Explore selected work <FiArrowDownRight aria-hidden="true" />
               </a>
-              <a
-                href="#contact"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 font-semibold text-white transition hover:border-white/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
-              >
-                Get in touch
-              </a>
+              <button type="button" onClick={openAssistant} className="button-hero-secondary">
+                <FiCpu aria-hidden="true" /> Ask the AI portfolio guide
+              </button>
               <button
                 type="button"
-                onClick={() => {
-                  void downloadGeneratedResume();
-                }}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl px-4 font-semibold text-slate-200 underline decoration-white/30 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+                onClick={() => void downloadGeneratedResume()}
+                className="button-hero-link"
               >
-                Download résumé
+                Download résumé <FiArrowUpRight aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
 
-          <div className="flex items-center gap-5 border-t border-white/10 pt-6 sm:gap-6 lg:flex-col lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <img
-              src="/profile.jpg"
-              alt="Nimish Vishnoi"
-              width="128"
-              height="128"
-              fetchPriority="high"
-              decoding="async"
-              className="h-20 w-20 shrink-0 rounded-2xl border border-white/20 object-cover shadow-2xl shadow-primary-500/10 sm:h-24 sm:w-24 lg:h-32 lg:w-32"
-              onError={(event) => {
-                event.currentTarget.src = '/profile.svg';
-              }}
-            />
-            <div className="lg:text-center">
-              <p className="font-semibold text-white">{content.contactInfo.location}</p>
-              <p className="mt-1 text-sm text-slate-400">
-                Full-stack engineering · Cloud · Delivery
-              </p>
-              <div className="mt-3 flex gap-3 lg:justify-center">
+            <div className="mt-11 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-white/10 pt-6">
+              <div className="flex items-center gap-2 text-sm text-slate-300">
+                <FiMapPin className="text-cyan-300" aria-hidden="true" />
+                {content.contactInfo.location}
+              </div>
+              <div className="hero-social-links">
                 <SocialLinks links={professionalLinks} size="sm" />
               </div>
             </div>
-          </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.12 }}
+            className="hero-portrait-scene mx-auto w-full max-w-[520px]"
+          >
+            <div aria-hidden="true" className="hero-orbit hero-orbit--outer" />
+            <div aria-hidden="true" className="hero-orbit hero-orbit--inner" />
+            <div className="hero-portrait-frame">
+              <img
+                src="/profile.jpg"
+                alt="Nimish Vishnoi"
+                width="640"
+                height="640"
+                fetchPriority="high"
+                decoding="async"
+                className="hero-portrait"
+                onError={(event) => {
+                  event.currentTarget.src = '/profile.svg';
+                }}
+              />
+              <div className="hero-portrait-glass" aria-hidden="true" />
+            </div>
+            <div className="hero-float-card hero-float-card--role">
+              <span className="hero-float-label">Current role</span>
+              <strong>{content.experiences[0]?.title || 'Staff Engineer'}</strong>
+              <span>{content.experiences[0]?.company || 'Nagarro'}</span>
+            </div>
+            <div className="hero-float-card hero-float-card--stack">
+              <span className="hero-float-label">Across the stack</span>
+              <div className="hero-stack-tags">
+                <span>C# / .NET</span>
+                <span>React</span>
+                <span>AWS</span>
+                <span>SQL</span>
+              </div>
+            </div>
+            <p className="hero-image-caption">Product engineering · architecture · delivery</p>
+          </motion.div>
         </div>
+
+        <a
+          href="#about"
+          className="hero-scroll-cue mt-12 hidden items-center gap-3 text-xs sm:inline-flex"
+        >
+          <span className="hero-scroll-line" aria-hidden="true" />
+          Scroll to explore
+        </a>
       </div>
     </header>
   );

@@ -1,103 +1,116 @@
-/**
- * Projects Section Component
- */
-import React from 'react';
-import { SectionTitle, Card, Badge } from '@components/ui';
+import React, { useMemo, useState } from 'react';
+import { FiArrowUpRight, FiCode, FiLayers } from 'react-icons/fi';
+import { SectionTitle } from '@components/ui';
 import { useContent } from '@hooks/useContent';
+
+const filterLabels: Record<string, string> = {
+  all: 'All work',
+  web: 'Web products',
+  app: 'Applications',
+  card: 'Other',
+};
 
 export const ProjectsSection: React.FC = () => {
   const { content } = useContent();
-  const { projects } = content;
-  const [filter, setFilter] = React.useState('all');
-  const categories = [
-    'all',
-    ...new Set(projects.map((project) => project.category).filter(Boolean)),
-  ];
-  const active = categories.includes(filter) ? filter : 'all';
-  const visible = projects.filter((project) => active === 'all' || project.category === active);
+  const [filter, setFilter] = useState('all');
+  const categories = useMemo(
+    () => ['all', ...new Set(content.projects.map((project) => project.category))],
+    [content.projects]
+  );
+  const visibleProjects = useMemo(
+    () =>
+      [...content.projects]
+        .filter((project) => filter === 'all' || project.category === filter)
+        .sort(
+          (first, second) => second.year - first.year || first.title.localeCompare(second.title)
+        ),
+    [content.projects, filter]
+  );
+
   return (
     <section
       id="projects"
-      className="py-[5rem] px-4 bg-gray-50 dark:bg-slate-900 scroll-mt-24 lg:scroll-mt-20"
+      className="project-showcase relative scroll-mt-24 overflow-hidden px-4 py-20 text-white sm:px-6 sm:py-24 lg:px-8"
     >
-      <div className="container-custom">
-        <SectionTitle
-          title="Selected work"
-          subtitle="A selection of applications and web projects from my engineering journey."
-        />
-
-        {categories.length > 2 && (
-          <div
-            role="group"
-            aria-label="Filter projects"
-            className="flex flex-wrap justify-center gap-2 mb-6"
-          >
-            {categories.map((category) => (
+      <div aria-hidden="true" className="project-showcase-glow" />
+      <div className="container-custom relative">
+        <div className="projects-heading-row">
+          <SectionTitle
+            eyebrow="03 / Selected work"
+            title="Built for real-world use."
+            subtitle="A selection of applications and web projects across product, business and data workflows."
+          />
+          <div role="group" aria-label="Filter projects" className="project-filters">
+            {categories.map((option) => (
               <button
-                key={category}
+                key={option}
                 type="button"
-                aria-pressed={active === category}
-                onClick={() => setFilter(category)}
-                className="rounded-full border px-4 py-2 text-gray-800 dark:text-white aria-pressed:bg-blue-700 aria-pressed:text-white"
+                aria-pressed={filter === option}
+                onClick={() => setFilter(option)}
               >
-                {category === 'all'
-                  ? 'All projects'
-                  : category === 'app'
-                    ? 'Applications'
-                    : category === 'web'
-                      ? 'Web'
-                      : category}
+                {filterLabels[option] || option}
               </button>
             ))}
           </div>
-        )}
-        <p className="sr-only" aria-live="polite">
-          Showing {visible.length} {visible.length === 1 ? 'project' : 'projects'}.
-        </p>
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 lg:gap-6">
-          {visible.map((project, index) => (
-            <Card
-              key={project.id}
-              delay={(index % 2) * 0.12}
-              className="group flex flex-col border border-gray-200/80 transition duration-200 hover:-translate-y-1 hover:border-primary-400/50 hover:shadow-xl hover:shadow-primary-950/5 dark:border-slate-700 dark:hover:border-primary-400/40"
-            >
-              <div className="mb-4 flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-[Raleway] font-bold text-gray-900 dark:text-white">
-                    {project.title}
-                  </h3>
-                </div>
-                <span className="shrink-0 rounded-full border border-primary-500/20 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800 dark:bg-primary-400/10 dark:text-primary-200">
-                  {project.year} · {project.category === 'app' ? 'Application' : 'Web'}
-                </span>
-              </div>
-
-              <p className="mb-5 flex-1 leading-relaxed text-gray-700 dark:text-gray-300">
-                {project.description}
-              </p>
-
-              <div aria-label="Technologies" className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <Badge key={tech} text={tech} variant="secondary" size="sm" />
-                ))}
-              </div>
-              {project.url && /^https:\/\//iu.test(project.url) && (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline text-blue-700 dark:text-blue-300"
-                >
-                  View {project.title}
-                </a>
-              )}
-            </Card>
-          ))}
         </div>
-        <p className="mt-6 text-center text-blue-700 dark:text-blue-300">
-          <a className="underline" href="https://github.com/nimishvishnoi/nimishvishnoi.github.io">
-            View this portfolio’s source on GitHub
+
+        <p className="sr-only" aria-live="polite">
+          Showing {visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'}.
+        </p>
+
+        <div className="project-grid">
+          {visibleProjects.map((project, index) => {
+            const isFeatured = filter === 'all' && index === 0;
+            return (
+              <article
+                key={project.id}
+                className={`project-card ${isFeatured ? 'project-card--featured' : ''}`}
+              >
+                <div className="project-card-topline">
+                  <span className="project-card-index">
+                    WORK / {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="project-card-symbol" aria-hidden="true">
+                    {project.category === 'web' ? <FiCode /> : <FiLayers />}
+                  </span>
+                </div>
+                <div className="project-card-meta">
+                  <span>{project.year}</span>
+                  <span aria-hidden="true">/</span>
+                  <span>{project.category === 'app' ? 'Application' : 'Web product'}</span>
+                </div>
+                <h3>{project.title}</h3>
+                <p className="project-card-description">{project.description}</p>
+                <ul className="project-tech-list" aria-label={`${project.title} technologies`}>
+                  {project.technologies.map((technology) => (
+                    <li key={technology}>{technology}</li>
+                  ))}
+                </ul>
+                {project.url && /^https:\/\//iu.test(project.url) && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-card-link"
+                  >
+                    View {project.title} <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
+              </article>
+            );
+          })}
+        </div>
+        <p className="mt-8 text-sm text-slate-400">
+          More source and experiments on{' '}
+          <a
+            className="font-semibold text-cyan-200 underline decoration-cyan-300/40 underline-offset-4 hover:text-white"
+            href="https://github.com/nimishvishnoi"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub <FiArrowUpRight className="inline" aria-hidden="true" />
           </a>
+          .
         </p>
       </div>
     </section>

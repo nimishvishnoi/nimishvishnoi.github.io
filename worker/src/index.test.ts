@@ -220,7 +220,7 @@ describe('portfolio assistant Worker', () => {
     const input = run.mock.calls[0][1] as { max_tokens: number };
 
     expect(payload.answer).toContain('C#');
-    expect(input.max_tokens).toBe(500);
+    expect(input.max_tokens).toBe(700);
   });
 
   it('returns grounded fallback content when Workers AI is unavailable', async () => {
@@ -270,6 +270,22 @@ describe('portfolio assistant Worker', () => {
 
     expect(payload.answer).toContain('ClicFlyer');
     expect(payload.answer).toContain('.NET MVC');
+  });
+
+  it('keeps every project available for complete-list questions without model access', async () => {
+    const response = await worker.fetch(
+      request(
+        JSON.stringify({ query: 'List all projects Nimish has worked on' }),
+        undefined,
+        'all-projects-client'
+      ),
+      env
+    );
+    const payload = (await response.json()) as { answer?: string };
+
+    expect(payload.answer).toContain('ESI Synthesis');
+    expect(payload.answer).toContain('College Fest Website');
+    expect(payload.answer).toContain('BBMS');
   });
 
   it.each(['achievements', 'list of achievements', 'achievents', 'What has he accomplished?'])(

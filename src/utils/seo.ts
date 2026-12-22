@@ -12,9 +12,9 @@ export interface SEOMetadata {
 }
 
 export const seoDefaults: SEOMetadata = {
-  title: 'Nimish Vishnoi | Staff Engineer at Nagarro',
+  title: 'Nimish Vishnoi | Staff Engineer & Full-Stack Product Engineer',
   description:
-    'Staff Engineer at Nagarro with 8+ years building full-stack applications with C#/.NET, React and AWS.',
+    'Staff Engineer at Nagarro with 8+ years across C#/.NET, React, AWS, technical leadership and reliable delivery. Explore selected projects, experience and skills.',
   keywords: [
     'Nimish Vishnoi',
     'Staff Engineer',

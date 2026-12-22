@@ -2,36 +2,26 @@
 
 ## Backend and APIs
 
-- C#
-- .NET and .NET Core
-- ASP.NET MVC
-- RESTful web services
-- Python
+C#, .NET Core, ASP.NET MVC, RESTful web services, and Python.
 
 ## Frontend
 
-- React
-- JavaScript
-- Stencil
-- HTML and CSS
-- jQuery
-- Bootstrap
-- Responsive web design
+JavaScript, React, Stencil, HTML, CSS, jQuery, Bootstrap, and responsive web
+design.
 
-## Data
+## Databases
 
-- SQL Server
-- PostgreSQL
-- MongoDB
+SQL Server, PostgreSQL, and MongoDB.
 
-## Cloud and delivery
+## Tools and delivery
 
-- AWS
-- Azure architecture concepts
-- Git
-- Azure Pipelines
-- TeamCity
-- Site reliability engineering
-- Splunk, New Relic, and PagerDuty
-- Software testing
-- CI/CD and delivery automation
+AWS, Azure Pipelines, TeamCity, Git, software testing, and site reliability
+engineering.
+
+## Proficiency listed in the portfolio
+
+- Expert: C#, JavaScript, React, HTML, CSS, SQL Server, .NET Core, ASP.NET MVC.
+- Advanced: Python, Stencil, Git, RESTful web services, jQuery, Bootstrap,
+  responsive web design, AWS, Azure Pipelines, TeamCity, software testing, site
+  reliability engineering, PostgreSQL.
+- Intermediate: MongoDB.
