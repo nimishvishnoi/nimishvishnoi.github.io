@@ -1,60 +1,94 @@
-/**
- * Skills Section Component
- */
-import React from 'react';
-import { SectionTitle, Card, Badge } from '@components/ui';
+import React, { useMemo, useState } from 'react';
+import { FiSearch, FiX } from 'react-icons/fi';
+import { SectionTitle } from '@components/ui';
 import type { Skill } from '@types';
 import { useContent } from '@hooks/useContent';
 
 export const SkillsSection: React.FC = () => {
   const { content } = useContent();
   const { skills, skillCategories } = content;
+  const [search, setSearch] = useState('');
 
-  const groupedSkills = skills.reduce(
-    (acc, skill) => {
-      if (!acc[skill.category]) acc[skill.category] = [];
-      acc[skill.category].push(skill);
-      return acc;
-    },
-    {} as Record<string, Skill[]>
-  );
+  const groupedSkills = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return skills
+      .filter((skill) => !needle || skill.name.toLowerCase().includes(needle))
+      .reduce(
+        (groups, skill) => {
+          (groups[skill.category] ??= []).push(skill);
+          return groups;
+        },
+        {} as Record<string, Skill[]>
+      );
+  }, [search, skills]);
+
+  const count = Object.values(groupedSkills).reduce((total, items) => total + items.length, 0);
 
   return (
     <section
       id="skills"
-      className="py-[5rem] px-4 bg-gray-50 dark:bg-slate-900 scroll-mt-24 lg:scroll-mt-20"
+      className="section-surface section-surface--soft scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24 lg:px-8"
     >
       <div className="container-custom">
-        <SectionTitle
-          title="Skills"
-          subtitle="A practical toolkit across application development, data and delivery."
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
-          {Object.entries(groupedSkills).map(([category, categorySkills], categoryIndex) => (
-            <Card key={category} delay={categoryIndex * 0.2}>
-              <h3 className="text-xl font-[Raleway] font-bold text-primary-600 dark:text-primary-400 mb-4">
-                {skillCategories[category as keyof typeof skillCategories]}
-              </h3>
-
-              <div className="flex flex-wrap gap-3">
-                {categorySkills.map((skill) => (
-                  <Badge
-                    key={skill.id}
-                    text={skill.proficiency ? `${skill.name} · ${skill.proficiency}` : skill.name}
-                    variant={
-                      skill.proficiency === 'expert'
-                        ? 'primary'
-                        : skill.proficiency === 'advanced'
-                          ? 'secondary'
-                          : 'outline'
-                    }
-                  />
-                ))}
-              </div>
-            </Card>
-          ))}
+        <div className="skills-heading-row">
+          <SectionTitle
+            eyebrow="02 / Toolkit"
+            title="Tools for the full journey."
+            subtitle="A practical mix of application development, data and delivery technologies."
+          />
+          <label className="skill-search">
+            <FiSearch aria-hidden="true" />
+            <span className="sr-only">Search skills</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Find a skill"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch('')} aria-label="Clear skill search">
+                <FiX aria-hidden="true" />
+              </button>
+            )}
+          </label>
         </div>
+
+        <p className="sr-only" aria-live="polite">
+          {count} {count === 1 ? 'skill' : 'skills'} found.
+        </p>
+        {count > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Object.entries(groupedSkills).map(([category, categorySkills], index) => (
+              <article
+                key={category}
+                className="skill-category-card"
+                style={{ animationDelay: `${index * 55}ms` }}
+              >
+                <div className="mb-5 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="section-eyebrow mb-2">
+                      Category {String(index + 1).padStart(2, '0')}
+                    </p>
+                    <h3>{skillCategories[category as keyof typeof skillCategories] || category}</h3>
+                  </div>
+                  <span className="skill-count">{categorySkills.length}</span>
+                </div>
+                <ul className="skill-list">
+                  {categorySkills.map((skill) => (
+                    <li key={skill.id}>
+                      <span className="skill-name">{skill.name}</span>
+                      {skill.proficiency && (
+                        <span className="skill-level">{skill.proficiency}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">No skills match “{search}”. Try a different term.</div>
+        )}
       </div>
     </section>
   );

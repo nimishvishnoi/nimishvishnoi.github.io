@@ -1,9 +1,7 @@
-/**
- * Mobile Header Component
- */
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaBars, FaMoon, FaSun } from 'react-icons/fa';
+import { FaMoon, FaSun } from 'react-icons/fa';
+import { FiCpu, FiMenu, FiX } from 'react-icons/fi';
 
 interface MobileHeaderProps {
   darkMode: boolean;
@@ -17,43 +15,49 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   onToggleDarkMode,
   mobileNavOpen,
   onToggleMobileNav,
-}) => {
-  return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="fixed top-0 left-0 right-0 h-16 bg-gradient-to-r from-primary-700 to-primary-800 dark:from-slate-800 dark:to-slate-900 text-white shadow-lg flex items-center justify-between px-3 sm:px-4 lg:hidden z-50"
-    >
-      <a
-        href="#about"
-        className="min-w-0 truncate font-[Raleway] font-bold text-lg sm:text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+}) => (
+  <motion.header
+    initial={{ opacity: 0, y: -12 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="mobile-site-header fixed inset-x-0 top-0 z-50 flex h-[4.5rem] items-center justify-between px-4 lg:hidden"
+  >
+    <a href="#top" className="nav-brand" aria-label="Nimish Vishnoi, back to top">
+      <span className="nav-brand-mark" aria-hidden="true">
+        N
+      </span>
+      <span>
+        <strong>Nimish Vishnoi</strong>
+        <small>Staff Engineer</small>
+      </span>
+    </a>
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onToggleDarkMode}
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        aria-pressed={darkMode}
+        className="nav-icon-button"
       >
-        Nimish Vishnoi
-      </a>
-      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-        <button
-          type="button"
-          onClick={onToggleDarkMode}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-base hover:text-primary-200 smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 sm:text-lg"
-          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={darkMode}
-          title={darkMode ? 'Light mode' : 'Dark mode'}
-        >
-          {darkMode ? <FaSun /> : <FaMoon />}
-        </button>
-        <button
-          type="button"
-          onClick={onToggleMobileNav}
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:text-primary-200 smooth-transition transform transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 sm:text-2xl ${
-            mobileNavOpen ? 'rotate-90' : ''
-          }`}
-          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
-          aria-controls="mobile-navigation"
-          aria-expanded={mobileNavOpen}
-        >
-          <FaBars />
-        </button>
-      </div>
-    </motion.header>
-  );
-};
+        {darkMode ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event('portfolio:open-assistant'))}
+        aria-label="Open AI portfolio assistant"
+        className="nav-icon-button"
+      >
+        <FiCpu aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onToggleMobileNav}
+        className="nav-icon-button"
+        aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+        aria-controls="mobile-navigation"
+        aria-expanded={mobileNavOpen}
+      >
+        {mobileNavOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+      </button>
+    </div>
+  </motion.header>
+);

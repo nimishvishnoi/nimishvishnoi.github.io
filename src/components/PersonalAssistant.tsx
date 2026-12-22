@@ -15,6 +15,12 @@ const ASSISTANT_API_URL =
 const MAX_QUERY_LENGTH = 1000;
 const MAX_MESSAGES = 40;
 const MAX_SESSION_QUESTIONS = 12;
+const starterQuestions = [
+  'What is Nimish’s current role?',
+  'Which projects has he worked on?',
+  'What technologies does he use?',
+  'How can I contact him?',
+];
 
 interface ChatMessage {
   id: number;
@@ -159,6 +165,12 @@ export const PersonalAssistant: React.FC = () => {
   }, [isOpen]);
 
   useEffect(() => {
+    const openAssistant = () => setIsOpen(true);
+    window.addEventListener('portfolio:open-assistant', openAssistant);
+    return () => window.removeEventListener('portfolio:open-assistant', openAssistant);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false);
@@ -249,29 +261,34 @@ export const PersonalAssistant: React.FC = () => {
       {isOpen && (
         <section
           role="dialog"
-          aria-modal="true"
           aria-label="Personal AI portfolio assistant"
-          className="mb-4 flex h-[min(34rem,calc(100vh-7rem))] w-[min(20rem,calc(100vw-2.5rem))] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800 sm:w-80"
+          className="assistant-panel mb-4 flex h-[min(39rem,calc(100vh-7rem))] w-[min(25rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[1.35rem]"
         >
-          <header className="flex items-center justify-between bg-primary-700 px-4 py-3 text-white dark:bg-primary-800">
+          <header className="assistant-panel-header flex items-center justify-between px-4 py-4 text-white">
             <div className="flex items-center gap-2">
-              <FiCpu aria-hidden="true" />
+              <span className="assistant-brand-icon" aria-hidden="true">
+                <FiCpu />
+              </span>
               <div>
-                <h2 className="text-sm font-semibold">Portfolio Assistant</h2>
-                <p className="text-xs text-primary-100">Ask about Nimish’s work</p>
+                <p className="assistant-overline">AI / Portfolio guide</p>
+                <h2 className="text-sm font-semibold">Ask about Nimish’s work</h2>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close portfolio assistant"
-              className="rounded-md p-1.5 hover:bg-white/15"
+              className="assistant-close rounded-lg p-2"
             >
               <FiX aria-hidden="true" />
             </button>
           </header>
 
-          <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto p-3">
+          <div
+            role="log"
+            aria-live="polite"
+            className="assistant-message-list flex-1 space-y-3 overflow-y-auto p-4"
+          >
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -281,15 +298,15 @@ export const PersonalAssistant: React.FC = () => {
               >
                 <span
                   aria-hidden="true"
-                  className="mt-1 rounded-full bg-primary-100 p-1.5 text-primary-700 dark:bg-primary-900/60 dark:text-primary-300"
+                  className={`assistant-avatar mt-1 rounded-xl p-2 ${message.role === 'user' ? 'assistant-avatar--user' : ''}`}
                 >
                   {message.role === 'user' ? <FiUser /> : <FiCpu />}
                 </span>
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
+                  className={`assistant-message max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2.5 text-sm ${
                     message.role === 'user'
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-100 text-gray-800 dark:bg-slate-700 dark:text-gray-100'
+                      ? 'assistant-message--user text-white'
+                      : 'assistant-message--answer text-slate-800 dark:text-slate-100'
                   }`}
                 >
                   {message.role === 'assistant' ? (
@@ -301,7 +318,27 @@ export const PersonalAssistant: React.FC = () => {
               </div>
             ))}
 
-            {isLoading && <p className="text-sm text-gray-500 dark:text-gray-400">Thinking…</p>}
+            {messages.length === 1 && !query && (
+              <div className="assistant-starters">
+                <p>Try asking</p>
+                {starterQuestions.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => {
+                      setQuery(question);
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {isLoading && (
+              <p className="assistant-thinking text-sm">Thinking through the portfolio context…</p>
+            )}
             {error && (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {error}
@@ -310,10 +347,7 @@ export const PersonalAssistant: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          <form
-            onSubmit={submitQuery}
-            className="border-t border-gray-200 p-3 dark:border-slate-700"
-          >
+          <form onSubmit={submitQuery} className="assistant-composer border-t p-3">
             <label htmlFor="assistant-query" className="sr-only">
               Ask the portfolio assistant
             </label>
@@ -326,9 +360,9 @@ export const PersonalAssistant: React.FC = () => {
                 onKeyDown={handleInputKeyDown}
                 maxLength={MAX_QUERY_LENGTH}
                 rows={1}
-                placeholder="Ask a question..."
+                placeholder="Ask about experience, projects…"
                 disabled={isLoading || sessionQuestionCount >= MAX_SESSION_QUESTIONS}
-                className="max-h-24 min-h-10 flex-1 resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                className="assistant-input max-h-24 min-h-11 flex-1 resize-none rounded-xl border px-3 py-2.5 text-sm outline-none disabled:opacity-60"
               />
               <button
                 type="submit"
@@ -336,15 +370,15 @@ export const PersonalAssistant: React.FC = () => {
                   !query.trim() || isLoading || sessionQuestionCount >= MAX_SESSION_QUESTIONS
                 }
                 aria-label="Send question"
-                className="rounded-lg bg-primary-600 p-2.5 text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="assistant-send rounded-xl p-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiSend aria-hidden="true" />
               </button>
             </div>
-            <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-              Enter to send · Shift+Enter for a new line
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              Grounded in portfolio information · Enter to send
             </p>
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               {sessionQuestionCount >= MAX_SESSION_QUESTIONS
                 ? 'Session question limit reached.'
                 : `${MAX_SESSION_QUESTIONS - sessionQuestionCount} questions remaining in this session.`}
@@ -358,7 +392,7 @@ export const PersonalAssistant: React.FC = () => {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close portfolio assistant' : 'Open portfolio assistant'}
-        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg transition-transform hover:scale-105 hover:bg-primary-700"
+        className="assistant-launch ml-auto flex h-14 w-14 items-center justify-center rounded-2xl text-white"
       >
         {isOpen ? (
           <FiX size={24} aria-hidden="true" />

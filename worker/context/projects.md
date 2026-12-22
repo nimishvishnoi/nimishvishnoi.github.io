@@ -1,47 +1,45 @@
-# Nimish Vishnoi — Projects
+# Nimish Vishnoi — Project portfolio
 
 ## Selected projects
 
 ### ESI Synthesis — 2020
 
-A logistics and commercial application used by Oil and Gas companies to manage
-their order-to-cash cycle. Technologies: C#, ASP.NET, SQL Server, and
-JavaScript.
+Enterprise order-to-cash software supporting logistics and commercial workflows
+for Oil and Gas companies. Technologies: C#, ASP.NET, SQL Server, JavaScript.
 
 ### L & L Automotive — 2019
 
-An automotive catalog website for browsing and filtering vehicles by model,
-built during Nimish's time at Wildnet using .NET MVC, jQuery, and SQL Server.
+Automotive catalog site for browsing vehicles and filtering the catalogue by
+model. Technologies: .NET MVC, jQuery, SQL Server.
 
 ### Bizzalley — 2019
 
-A customer engagement platform that helps businesses connect with prospects and
-manage customer inquiries. Technologies included .NET MVC, APIs, Firebase,
-JavaScript, and SQL Server.
+Customer engagement platform for connecting businesses with prospects and
+managing inquiries. Technologies: .NET MVC, APIs, Firebase, JavaScript, SQL
+Server.
 
 ### ClicFlyer — 2018
 
-A flyer and promotional-offer management platform developed at Wildnet using
-.NET MVC, APIs, jQuery, and SQL Server.
+Web platform for managing flyers and promotional offers. Technologies: .NET
+MVC, APIs, jQuery, SQL Server.
 
 ### Anomaly Detection in Data Center — 2018
 
-A Python and machine-learning project that identified unexpected items or events
-in datasets using unsupervised learning algorithms.
+Data-center anomaly detection project using unsupervised learning to identify
+unexpected patterns in datasets. Technologies: Python, machine learning.
 
 ### MAC Verification App — 2017
 
-An Android application that verified a device MAC address against a backend
-database to prevent unauthorized app distribution. Technologies included
-Android, PHP, MySQL, APIs, and Bootstrap.
+Android app that checks device MAC addresses against a backend database to help
+prevent unauthorized distribution. Technologies: Android, PHP, MySQL, API,
+Bootstrap.
 
 ### College Fest Website — 2017
 
-A website for the Gyan Jyoti annual college fest, used for event registration
-and publishing schedules and event details. Technologies included PHP,
-JavaScript, MySQL, and Bootstrap.
+Annual college-fest website for event registration, schedules, and event
+information. Technologies: PHP, JavaScript, MySQL, Bootstrap.
 
 ### BBMS — 2017
 
-A blood bank management system for maintaining stock and donor/receiver records,
-delivered as both desktop and web applications using Java and MySQL.
+Blood bank management system for maintaining stock and donor and receiver
+records, delivered as desktop and web applications. Technologies: Java, MySQL.

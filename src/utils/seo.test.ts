@@ -14,9 +14,9 @@ describe('SEO Utilities', () => {
 
   it('should use the same accurate title and description across search and share tags', () => {
     updateSEOMetadata(seoDefaults);
-    expect(document.title).toBe('Nimish Vishnoi | Staff Engineer at Nagarro');
+    expect(document.title).toBe('Nimish Vishnoi | Staff Engineer & Full-Stack Product Engineer');
     expect(seoDefaults.description).toContain('8+ years');
-    expect(seoDefaults.description).toContain('C#/.NET, React and AWS');
+    expect(seoDefaults.description).toContain('C#/.NET, React, AWS');
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       seoDefaults.title
     );

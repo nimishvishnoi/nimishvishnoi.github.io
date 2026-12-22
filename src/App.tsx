@@ -91,7 +91,7 @@ const AppContent: React.FC = () => {
         </AnimatePresence>
 
         {/* Main Content - Add padding-top for mobile header */}
-        <main className="bg-white dark:bg-slate-900 text-gray-900 dark:text-white smooth-transition pt-16 lg:pt-0">
+        <main className="site-main pt-16 text-gray-900 smooth-transition dark:text-white lg:pt-0">
           {/* About Section */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -148,11 +148,40 @@ const AppContent: React.FC = () => {
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="bg-gray-100 dark:bg-slate-800 py-8 px-4 text-center text-gray-600 dark:text-gray-400 border-t border-gray-200 dark:border-gray-800"
+            className="site-footer px-4 py-9 sm:px-6 lg:px-8"
           >
-            <p className="text-sm">
-              © {currentYear} Nimish Vishnoi. Built with React 19 & TypeScript. All rights reserved.
-            </p>
+            <div className="container-custom">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <a href="#top" className="nav-brand" aria-label="Back to top">
+                  <span className="nav-brand-mark" aria-hidden="true">
+                    N
+                  </span>
+                  <span>
+                    <strong>Nimish Vishnoi</strong>
+                    <small>Staff Engineer · Noida, India</small>
+                  </span>
+                </a>
+                <nav
+                  aria-label="Footer navigation"
+                  className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+                >
+                  <a href="#projects">Selected work</a>
+                  <a href="#resume">Experience</a>
+                  <a href="#contact">Contact</a>
+                  <a
+                    href="https://www.linkedin.com/in/nimishvishnoi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </nav>
+              </div>
+              <div className="site-footer-bottom mt-7 flex flex-col gap-2 border-t pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+                <p>© {currentYear} Nimish Vishnoi. Built with React and TypeScript.</p>
+                <a href="#top">Back to top ↑</a>
+              </div>
+            </div>
           </motion.footer>
         </main>
 

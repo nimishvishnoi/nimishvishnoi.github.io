@@ -23,8 +23,8 @@ export const Card: React.FC<CardProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay }}
       viewport={{ once: true }}
-      whileHover={hover ? { translateY: -8 } : undefined}
-      className={`min-w-0 w-full max-w-full overflow-hidden bg-white dark:bg-slate-800 rounded-lg shadow-md hover:shadow-lg dark:shadow-xl dark:hover:shadow-2xl smooth-transition p-5 sm:p-6 ${className}`}
+      whileHover={hover ? { translateY: -4 } : undefined}
+      className={`surface-card min-w-0 w-full max-w-full overflow-hidden rounded-[1.4rem] p-5 sm:p-7 ${className}`}
     >
       {children}
     </motion.div>

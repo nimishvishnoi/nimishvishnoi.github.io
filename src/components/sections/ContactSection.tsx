@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { SectionTitle, Card, Button, SocialLinks } from '@components/ui';
 import { LoadingOverlay } from '@components/ui/LoadingComponents';
-import { contactInfo, socialLinks } from '@data/contact';
+import { useContent } from '@hooks/useContent';
 import { useAppState } from '@hooks/useAppState';
 import {
   validateContactForm,
@@ -68,6 +68,11 @@ const contactFormSchema = z.object({
 type ContactFormInputs = z.infer<typeof contactFormSchema>;
 
 export const ContactSection: React.FC = () => {
+  const { content } = useContent();
+  const { contactInfo } = content;
+  const socialLinks = content.socialLinks.filter((link) =>
+    ['GitHub', 'LinkedIn'].includes(link.platform)
+  );
   const { state, dispatch } = useAppState();
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle'
@@ -206,14 +211,21 @@ export const ContactSection: React.FC = () => {
   }, [submitStatus]);
 
   return (
-    <section id="contact" className="py-[5rem] px-4 scroll-mt-24 lg:scroll-mt-20">
+    <section
+      id="contact"
+      className="section-surface scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24 lg:px-8"
+    >
       <div className="container-custom">
-        <SectionTitle title="Contact" subtitle="Get in touch with me" />
+        <SectionTitle
+          eyebrow="05 / Contact"
+          title="Let’s build something useful."
+          subtitle="For engineering leadership, product development or a thoughtful conversation, reach out directly."
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           {/* Contact Information */}
           <div className="space-y-6">
-            <Card>
+            <Card className="contact-info-card">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-primary-600 text-white rounded-lg flex items-center justify-center shrink-0">
                   <FaMapMarkerAlt size={20} />
@@ -225,7 +237,7 @@ export const ContactSection: React.FC = () => {
               </div>
             </Card>
 
-            <Card>
+            <Card className="contact-info-card">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-secondary-600 text-white rounded-lg flex items-center justify-center shrink-0">
                   <FaEnvelope size={20} />
@@ -242,7 +254,7 @@ export const ContactSection: React.FC = () => {
               </div>
             </Card>
 
-            <Card>
+            <Card className="contact-info-card">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-primary-600 text-white rounded-lg flex items-center justify-center shrink-0">
                   <FaPhone size={20} />
@@ -259,7 +271,7 @@ export const ContactSection: React.FC = () => {
               </div>
             </Card>
 
-            <Card>
+            <Card className="contact-form-card">
               <h3 className="font-[Raleway] font-bold text-lg mb-4">Follow Me</h3>
               <SocialLinks links={socialLinks} size="lg" />
             </Card>

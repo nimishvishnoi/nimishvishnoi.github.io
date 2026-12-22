@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaTimes } from 'react-icons/fa';
+import { FiCpu, FiDownload, FiX } from 'react-icons/fi';
 import { navigationLinks } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
 
@@ -29,7 +29,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-black/50 lg:hidden z-30"
+        className="fixed inset-0 z-[55] bg-slate-950/45 backdrop-blur-sm lg:hidden"
       />
 
       {/* Menu */}
@@ -38,24 +38,37 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
         role="dialog"
         aria-modal="true"
         aria-label="Primary navigation"
-        initial={{ x: -300 }}
+        initial={{ x: '-100%' }}
         animate={{ x: 0 }}
-        exit={{ x: -300 }}
+        exit={{ x: '-100%' }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="fixed left-0 top-0 bottom-0 w-3/4 max-w-xs bg-primary-700 dark:bg-slate-800 shadow-xl p-4 sm:p-6 z-40 overflow-y-auto lg:hidden"
+        className="mobile-nav-surface fixed bottom-0 left-0 top-0 z-[60] w-[min(21rem,86vw)] overflow-y-auto p-5 pt-7 shadow-2xl sm:p-7 lg:hidden"
       >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-6 right-6 inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:text-primary-200 smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800"
-          aria-label="Close navigation"
-        >
-          <FaTimes size={24} />
-        </button>
-
-        {/* Menu Items */}
-        <ul className="space-y-4 mt-12">
+        <div className="mb-8 flex items-center justify-between">
+          <a
+            href="#top"
+            className="nav-brand"
+            aria-label="Nimish Vishnoi, back to top"
+            onClick={onClose}
+          >
+            <span className="nav-brand-mark" aria-hidden="true">
+              N
+            </span>
+            <span>
+              <strong>Nimish Vishnoi</strong>
+              <small>Staff Engineer</small>
+            </span>
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            className="nav-icon-button"
+            aria-label="Close navigation"
+          >
+            <FiX aria-hidden="true" />
+          </button>
+        </div>
+        <ul className="space-y-2">
           {navigationLinks.map((link, index) => (
             <motion.li
               key={link.href}
@@ -66,11 +79,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
               <button
                 type="button"
                 onClick={() => handleNavClick(link.href)}
-                aria-current={activeSection === link.id ? 'page' : undefined}
-                className={`w-full text-left px-4 py-3 rounded-lg font-accent font-medium smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                  activeSection === link.id
-                    ? 'bg-white text-primary-700'
-                    : 'text-white hover:bg-white/10'
+                aria-current={activeSection === link.id ? 'location' : undefined}
+                className={`mobile-nav-link w-full rounded-xl px-4 py-3 text-left font-accent font-medium smooth-transition ${
+                  activeSection === link.id ? 'is-active' : ''
                 }`}
               >
                 {link.label}
@@ -83,17 +94,27 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: navigationLinks.length * 0.1 }}
-            className="pt-4 border-t border-white/20"
+            className="mt-5 space-y-2 border-t border-slate-200 pt-5 dark:border-slate-700"
           >
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new Event('portfolio:open-assistant'));
+              }}
+              className="mobile-nav-action"
+            >
+              <FiCpu aria-hidden="true" /> Ask the AI portfolio guide
+            </button>
             <button
               type="button"
               onClick={() => {
                 onClose();
                 void downloadGeneratedResume();
               }}
-              className="block w-full text-center py-3 px-4 bg-white text-primary-700 hover:bg-primary-100 rounded-lg font-accent font-bold smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="mobile-nav-action mobile-nav-action--primary"
             >
-              Download Resume
+              <FiDownload aria-hidden="true" /> Download résumé
             </button>
           </motion.li>
         </ul>

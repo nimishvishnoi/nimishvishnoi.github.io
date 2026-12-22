@@ -16,9 +16,16 @@ export const ResumeSection: React.FC = () => {
   const experienceGroups = groupExperiencesByEmployer(experiences);
 
   return (
-    <section id="resume" className="py-[5rem] px-4 scroll-mt-24 lg:scroll-mt-20">
+    <section
+      id="resume"
+      className="section-surface scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24 lg:px-8"
+    >
       <div className="container-custom">
-        <SectionTitle title="Resume" subtitle="Professional journey and expertise" />
+        <SectionTitle
+          eyebrow="04 / Experience"
+          title="Growing through the work."
+          subtitle="A progression from hands-on software engineering to technical leadership, with each Nagarro promotion shown under one employer."
+        />
 
         {/* Summary */}
         <Card className="mb-12">

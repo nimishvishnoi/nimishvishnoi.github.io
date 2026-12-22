@@ -42,9 +42,9 @@ it('filters projects, restores the list and limits external links to HTTPS', () 
     'https://example.org'
   );
   expect(screen.queryByRole('link', { name: 'View Example web' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Web' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Web products' }));
   expect(screen.queryByText('Example app')).toBeNull();
   expect(screen.getByText('Example web')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'All projects' }));
+  fireEvent.click(screen.getByRole('button', { name: 'All work' }));
   expect(screen.getByText('Example app')).toBeInTheDocument();
 });

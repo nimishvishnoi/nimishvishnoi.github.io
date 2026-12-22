@@ -62,17 +62,24 @@ const STATIC_DEFAULTS: PortfolioContent = {
   summary,
 };
 
-export function useContent() {
-  const [content, setContent] = useState<PortfolioContent>(STATIC_DEFAULTS);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+let sharedContentRequest: Promise<PortfolioContent> | null = null;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const [
+function loadPortfolioContent(): Promise<PortfolioContent> {
+  if (!sharedContentRequest) {
+    sharedContentRequest = Promise.all([
+      getAbout(),
+      getSkills(),
+      getSkillCategories(),
+      getProjects(),
+      getExperiences(),
+      getEducation(),
+      getAchievements(),
+      getContactInfo(),
+      getSocialLinks(),
+      getSummary(),
+    ])
+      .then(
+        ([
           about,
           fetchedSkills,
           fetchedSkillCategories,
@@ -83,32 +90,41 @@ export function useContent() {
           fetchedContact,
           fetchedSocialLinks,
           fetchedSummary,
-        ] = await Promise.all([
-          getAbout(),
-          getSkills(),
-          getSkillCategories(),
-          getProjects(),
-          getExperiences(),
-          getEducation(),
-          getAchievements(),
-          getContactInfo(),
-          getSocialLinks(),
-          getSummary(),
-        ]);
+        ]) => ({
+          about,
+          skills: fetchedSkills,
+          skillCategories: fetchedSkillCategories,
+          projects: fetchedProjects,
+          experiences: fetchedExperiences,
+          education: fetchedEducation,
+          achievements: fetchedAchievements,
+          contactInfo: fetchedContact,
+          socialLinks: fetchedSocialLinks,
+          summary: fetchedSummary,
+        })
+      )
+      .catch((error: unknown) => {
+        sharedContentRequest = null;
+        throw error;
+      });
+  }
+  return sharedContentRequest;
+}
+
+export function useContent() {
+  const [content, setContent] = useState<PortfolioContent>(STATIC_DEFAULTS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const loadedContent = await loadPortfolioContent();
 
         if (!cancelled) {
-          setContent({
-            about,
-            skills: fetchedSkills,
-            skillCategories: fetchedSkillCategories,
-            projects: fetchedProjects,
-            experiences: fetchedExperiences,
-            education: fetchedEducation,
-            achievements: fetchedAchievements,
-            contactInfo: fetchedContact,
-            socialLinks: fetchedSocialLinks,
-            summary: fetchedSummary,
-          });
+          setContent(loadedContent);
         }
       } catch (err) {
         if (!cancelled) {

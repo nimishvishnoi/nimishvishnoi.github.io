@@ -1,52 +1,69 @@
-/**
- * About Section Component
- */
 import React from 'react';
-import { SectionTitle, Card } from '@components/ui';
+import { FiActivity, FiLayers, FiMessageSquare } from 'react-icons/fi';
+import { SectionTitle } from '@components/ui';
 import { useContent } from '@hooks/useContent';
-import { ProfileDetails } from './ProfileDetails';
+
+const engineeringFocus = [
+  {
+    icon: FiLayers,
+    label: 'Product engineering',
+    description: 'C#/.NET services, React interfaces, APIs and data design.',
+  },
+  {
+    icon: FiActivity,
+    label: 'Reliable delivery',
+    description: 'Automation, testing and production-minded engineering.',
+  },
+  {
+    icon: FiMessageSquare,
+    label: 'Technical leadership',
+    description: 'Architecture guidance, code reviews and team collaboration.',
+  },
+];
 
 export const AboutSection: React.FC = () => {
   const { content } = useContent();
   const { about } = content;
 
   return (
-    <section id="about" className="py-[5rem] px-4 scroll-mt-24 lg:scroll-mt-20">
+    <section
+      id="about"
+      className="section-surface scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24 lg:px-8"
+    >
       <div className="container-custom">
-        <SectionTitle title={about.title} />
+        <SectionTitle
+          eyebrow="01 / Profile"
+          title="Build the whole system."
+          subtitle="From the first product question to the details that keep software dependable in production."
+        />
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 md:gap-8">
-          {about.fullDescription.map((paragraph, index) => (
-            <Card key={paragraph} delay={index * 0.15} className="h-full">
-              <p className="break-words text-gray-700 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
-                {paragraph}
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div>
+            <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300 sm:text-xl">
+              {about.fullDescription[0] || about.description}
+            </p>
+            {about.fullDescription[1] && (
+              <p className="mt-5 border-l-2 border-cyan-500/60 pl-5 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+                {about.fullDescription[1]}
               </p>
-            </Card>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-4 rounded-2xl border border-primary-500/20 bg-gradient-to-br from-primary-50 to-white p-5 dark:from-slate-800 dark:to-slate-800/70 sm:p-7">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-300">
-                At a glance
-              </p>
-              <p className="mt-1 text-gray-700 dark:text-gray-300">
-                Engineering across product development, technical leadership and reliable delivery.
-              </p>
-            </div>
-            <a
-              href="#contact"
-              className="min-h-11 self-start rounded-lg px-4 py-2.5 font-semibold text-primary-700 underline decoration-primary-500/50 underline-offset-4 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-200 sm:self-auto"
-            >
-              Contact Nimish
+            )}
+            <a href="#resume" className="text-link mt-7 inline-flex items-center gap-2">
+              Explore my engineering experience <span aria-hidden="true">↗</span>
             </a>
           </div>
-          <ProfileDetails
-            contactInfo={content.contactInfo}
-            experiences={content.experiences}
-            className="grid gap-4 border-t border-primary-900/10 pt-5 sm:grid-cols-2 xl:grid-cols-4 dark:border-white/10"
-          />
+
+          <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
+            {engineeringFocus.map(({ icon: Icon, label, description }, index) => (
+              <article key={label} className="focus-card">
+                <div className="focus-card-icon" aria-hidden="true">
+                  <Icon />
+                </div>
+                <p className="focus-card-index">0{index + 1}</p>
+                <h3>{label}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

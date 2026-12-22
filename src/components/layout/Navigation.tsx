@@ -1,9 +1,7 @@
-/**
- * Navigation Component
- */
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaDownload, FaMoon, FaSun } from 'react-icons/fa';
+import { FaMoon, FaSun } from 'react-icons/fa';
+import { FiCpu, FiDownload } from 'react-icons/fi';
 import { navigationLinks } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
 
@@ -20,39 +18,39 @@ export const Navigation: React.FC<NavigationProps> = ({
   darkMode,
   onToggleDarkMode,
 }) => {
+  const openAssistant = () => window.dispatchEvent(new Event('portfolio:open-assistant'));
+
   const handleClick = (href: string): void => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      onLinkClick?.();
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    onLinkClick?.();
   };
 
   return (
-    <nav
-      aria-label="Primary navigation"
-      className="bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800 shadow-sm sticky top-0 z-30 hidden lg:block"
-    >
-      <div className="container-custom flex items-center justify-between gap-4 py-4">
-        <div className="w-44" aria-hidden="true" />
+    <nav aria-label="Primary navigation" className="site-nav sticky top-0 z-40 hidden lg:block">
+      <div className="container-custom flex items-center justify-between gap-5 py-3">
+        <a href="#top" className="nav-brand" aria-label="Nimish Vishnoi, back to top">
+          <span className="nav-brand-mark" aria-hidden="true">
+            N
+          </span>
+          <span>
+            <strong>Nimish Vishnoi</strong>
+            <small>Staff Engineer</small>
+          </span>
+        </a>
 
-        <ul className="flex justify-center gap-2">
+        <ul className="flex items-center gap-1">
           {navigationLinks.map((link, index) => (
             <motion.li
               key={link.href}
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
+              transition={{ duration: 0.28, delay: index * 0.035 }}
             >
               <button
                 type="button"
                 onClick={() => handleClick(link.href)}
-                aria-current={activeSection === link.id ? 'page' : undefined}
-                className={`min-h-10 px-4 py-2 rounded-lg font-accent font-medium smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 ${
-                  activeSection === link.id
-                    ? 'bg-primary-600 text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400'
-                }`}
+                aria-current={activeSection === link.id ? 'location' : undefined}
+                className="nav-link"
               >
                 {link.label}
               </button>
@@ -60,16 +58,18 @@ export const Navigation: React.FC<NavigationProps> = ({
           ))}
         </ul>
 
-        <div className="flex w-44 items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" onClick={openAssistant} className="nav-ai-button">
+            <FiCpu aria-hidden="true" /> Ask AI
+          </button>
           <button
             type="button"
-            onClick={() => {
-              void downloadGeneratedResume();
-            }}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 font-accent font-medium text-gray-700 smooth-transition hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-gray-300 dark:hover:text-primary-400 dark:focus-visible:ring-offset-slate-900"
+            onClick={() => void downloadGeneratedResume()}
+            aria-label="Download résumé PDF"
+            title="Download résumé PDF"
+            className="nav-icon-button"
           >
-            <FaDownload aria-hidden="true" />
-            Resume
+            <FiDownload aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -77,7 +77,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={darkMode}
             title={darkMode ? 'Light mode' : 'Dark mode'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 smooth-transition hover:bg-gray-100 hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-gray-300 dark:hover:bg-slate-800 dark:hover:text-primary-400 dark:focus-visible:ring-offset-slate-900"
+            className="nav-icon-button"
           >
             {darkMode ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
           </button>
