@@ -18,7 +18,6 @@ import {
   checkRateLimit,
   recordContactFormSubmission,
 } from '@services/firebase';
-import { loadRecaptchaScript, isRecaptchaEnabled, executeRecaptcha } from '@services/recaptcha';
 import { createFormPersistence, debounce } from '@/utils/storage';
 import analytics from '@services/analytics';
 import { FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
@@ -79,7 +78,6 @@ export const ContactSection: React.FC = () => {
     'idle'
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const { saveToStorage, getFromStorage, clearStorage } = useMemo(
     () => createFormPersistence('contact-form'),
@@ -102,7 +100,6 @@ export const ContactSection: React.FC = () => {
   const subjectLength = (formValues.subject ?? '').length;
   const messageLength = (formValues.message ?? '').length;
   const firebaseAvailable = isFirebaseEnabled;
-  const recaptchaAvailable = isRecaptchaEnabled();
   const dialHref = `tel:${contactInfo.phone.replace(/[\s()-]/g, '')}`;
 
   const debouncedSave = useMemo(
@@ -118,15 +115,6 @@ export const ContactSection: React.FC = () => {
     const { website: _honeypot, ...persistable } = formValues;
     debouncedSave(persistable);
   }, [formValues, debouncedSave]);
-
-  // Load reCAPTCHA script on component mount
-  useEffect(() => {
-    if (recaptchaAvailable) {
-      void loadRecaptchaScript().then((loaded) => {
-        setRecaptchaLoaded(loaded);
-      });
-    }
-  }, [recaptchaAvailable]);
 
   const handleCopyEmail = async () => {
     try {
@@ -177,12 +165,7 @@ export const ContactSection: React.FC = () => {
         return;
       }
 
-      let recaptchaToken = '';
-      if (recaptchaAvailable && recaptchaLoaded) {
-        recaptchaToken = await executeRecaptcha('contact_form_submit');
-      }
-
-      await submitContactForm(data, recaptchaToken);
+      await submitContactForm(data);
       recordContactFormSubmission();
 
       const submissionDuration = getTimestamp() - submissionStartRef.current;
