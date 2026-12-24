@@ -254,4 +254,3 @@ export const recordContactFormSubmission = (timeWindowMs: number = 3600000): voi
   timestamps.push(Date.now());
   writeSubmissionTimestamps(timestamps);
 };
-
