@@ -18,13 +18,10 @@
     "test:watch": "vitest --watch"
   },
   "resolutions": {
-    "@grpc/grpc-js": "^1.14.7",
-    "fflate": "^0.8.4",
-    "jspdf/dompurify": "^3.5.2",
-    "cross-spawn": "^7.1.2",
+    "jspdf/dompurify": "^3.5.0",
     "websocket-driver": "^0.8.3",
-    "eslint-plugin-react-hooks/zod": "^4.6.7",
-    "@typescript-eslint/**/minimatch": "^11.0.22"
+    "eslint-plugin-react-hooks/zod": "^4.6.6",
+    "@typescript-eslint/**/minimatch": "^11.0.10"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",
