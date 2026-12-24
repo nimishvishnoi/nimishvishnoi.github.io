@@ -215,7 +215,7 @@ jobs:
             '{artifact_id: ($id | tonumber), pages_build_version: $sha, oidc_token: $token}' | gh api "$endpoint" --input -)"
           id="$(jq -er '.id // (.status_url | split("/") | last)' <<< "$result")"
           echo "page_url=$(jq -er .page_url <<< "$result")" >> "$GITHUB_OUTPUT"
-          for attempt in {1..120}; do
+          for ((attempt = 1; attempt <= 120; attempt++)); do
             status="$(gh api "$endpoint/$id" --jq .status)"
             case "$status" in
               succeed) echo "Pages deployment succeeded"; exit 0 ;;
