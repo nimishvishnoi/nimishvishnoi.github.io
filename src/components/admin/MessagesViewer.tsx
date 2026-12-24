@@ -41,6 +41,7 @@ export function MessagesViewer() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const isMountedRef = useRef(true);
 
   const loadMessages = useCallback(async () => {
     setIsLoading(true);
@@ -98,9 +99,10 @@ export function MessagesViewer() {
     }
   }, []);
 
-  const isMountedRef = useRef(true);
-
   useEffect(() => {
+    // Strict Mode replays effects during development. Reset the ref on each
+    // setup so the replayed request can still update the UI.
+    isMountedRef.current = true;
     const t = setTimeout(() => {
       void loadMessages();
     }, 0);
@@ -122,9 +124,15 @@ export function MessagesViewer() {
       }
       await remove(ref(db, `Message/${msg.date}/${msg.id}`));
       setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-      await logMessageOperation(user.uid, user.email ?? 'unknown', 'message_deleted', msg.id, {
-        date: msg.date,
-      });
+      try {
+        await logMessageOperation(user.uid, user.email ?? 'unknown', 'message_deleted', msg.id, {
+          date: msg.date,
+        });
+      } catch (auditError) {
+        if (import.meta.env.DEV) {
+          console.error('Message deleted but audit logging failed:', auditError);
+        }
+      }
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Delete failed.');
     } finally {
