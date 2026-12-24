@@ -56,7 +56,7 @@ export const Header: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => void downloadGeneratedResume()}
+                onClick={() => void downloadGeneratedResume(content)}
                 className="button-hero-link"
               >
                 Download résumé <FiArrowUpRight aria-hidden="true" />

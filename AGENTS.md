@@ -40,23 +40,43 @@ yarn test:watch       # Watch mode for development
 ```
 src/
 ├── components/        # React components (feature-based organization)
-│   ├── admin/        # Admin panel features (authenticated)
+│   ├── admin/        # Admin panel features (authenticated, lazy-loaded)
 │   ├── layout/       # Header, navigation, scroll buttons
-│   ├── sections/     # Main portfolio sections (About, Skills, Projects, etc.)
+│   ├── sections/     # Main portfolio sections (About, Skills, Resume, Projects, Contact)
 │   ├── ui/           # Reusable UI components (Button, Card, Badge, Toast)
+│   ├── CommandPalette.tsx    # Ctrl+K / Cmd+K quick navigation & actions
+│   ├── PersonalAssistant.tsx # Floating AI portfolio guide widget
 │   ├── App.tsx       # Main app with routing/state wiring
 │   └── ErrorBoundary.tsx
 ├── data/             # Portfolio content (Single Source of Truth)
 │   ├── site-content.json  # Canonical editable source
 │   ├── *.ts           # Type-safe re-exports of JSON
 │   └── index.ts       # Convenience exports
-├── services/         # External integrations (Firebase, analytics, content)
-├── hooks/            # Custom React hooks (state, effects, caching)
+├── services/         # External integrations (Firebase, analytics, content, shared config)
+├── hooks/            # Custom React hooks (state, effects, sessionStorage caching)
 ├── locales/          # Internationalization (i18next)
 ├── utils/            # Helper functions (env parsing, PDF generation, SEO)
 ├── types/            # TypeScript type definitions
 └── styles/           # Global CSS
+worker/
+├── context/          # Markdown context documents for the AI portfolio assistant
+└── src/              # Cloudflare Worker API (Workers AI + fallback retrieval + tests)
+scripts/
+├── check-csp-hash.mjs # Validates SHA-256 CSP hashes for all inline scripts in index.html
+├── sync-context.mjs   # Generates public/llms.txt from src/data/site-content.json
+├── seed-firestore.mjs
+└── set-admin-claims.mjs
 ```
+
+### Line Endings & CSP
+
+- `.gitattributes` enforces LF line endings (`eol=lf`) for text files so Prettier and `scripts/check-csp-hash.mjs` pass identically on Windows and Linux.
+- After editing any inline `<script>` in `index.html`, run `yarn check:csp` and update the `script-src` SHA-256 hash.
+
+### Admin Access & Floating Actions
+
+- `AdminPanel` is **lazy-loaded** only when opened via the subtle footer `Admin` button, the `CommandPalette` (`Ctrl+K` / `Cmd+K`), or `Ctrl+Shift+A` / `Cmd+Shift+A`.
+- `ScrollToTopButton` sits stacked above the `PersonalAssistant` launcher so floating buttons never overlap.
 
 ### Component Organization Patterns
 

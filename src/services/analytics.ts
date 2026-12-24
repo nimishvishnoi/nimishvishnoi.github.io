@@ -17,6 +17,7 @@ import {
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
+import { isFirebaseConfigured } from './firebaseConfig';
 import { getDb } from './firebase.firestore';
 
 interface AnalyticsEvent {
@@ -63,8 +64,18 @@ export type AnalyticsEventType =
   | ResumeDownloadEvent
   | AssistantQuestionEvent;
 
+const viewedSections = new Set<string>();
+
 const analytics = {
+  resetSessionTracking(): void {
+    viewedSections.clear();
+  },
+
   async logEvent(event: AnalyticsEventType): Promise<void> {
+    if (!isFirebaseConfigured()) {
+      return;
+    }
+
     try {
       const db = getDb();
 
@@ -92,9 +103,17 @@ const analytics = {
   },
 
   async logPageView(section: string, duration?: number): Promise<void> {
+    if (viewedSections.has(section)) {
+      return;
+    }
+    viewedSections.add(section);
+
+    const data: PageViewEvent['data'] =
+      duration === undefined ? { section } : { section, duration };
+
     return this.logEvent({
       eventType: 'page_view',
-      data: { section, duration },
+      data,
       timestamp: 0,
       userAgent: '',
       url: '',

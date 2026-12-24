@@ -14,6 +14,8 @@ type AdminTab = 'dashboard' | 'messages' | 'content' | 'users' | 'settings';
 
 /** Session timeout in minutes (30 minutes for security) */
 const SESSION_TIMEOUT_MINUTES = 30;
+/** Throttle activity timer resets to at most once every 10 seconds */
+const ACTIVITY_THROTTLE_MS = 10_000;
 
 /** Focusable element selector for focus-trap */
 const FOCUSABLE =
@@ -23,24 +25,26 @@ export function AdminPanel() {
   const { state, dispatch } = useAppState();
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const dialogRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastActivityResetRef = useRef<number>(0);
 
-  const toggleAdminPanel = () => {
-    dispatch({ type: 'TOGGLE_ADMIN_PANEL' });
-  };
+  const closeAdminPanel = useCallback(() => {
+    if (state.adminPanelOpen) {
+      dispatch({ type: 'TOGGLE_ADMIN_PANEL' });
+    }
+  }, [state.adminPanelOpen, dispatch]);
 
-  // Close on Escape key
+  // Close on Escape key + focus trap
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (!state.adminPanelOpen) return;
 
       if (e.key === 'Escape') {
-        toggleAdminPanel();
+        closeAdminPanel();
         return;
       }
 
-      // Focus trap — keep Tab/Shift+Tab inside the dialog
       if (e.key === 'Tab' && dialogRef.current) {
         const focusable = Array.from(
           dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
@@ -64,8 +68,7 @@ export function AdminPanel() {
         }
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.adminPanelOpen]
+    [state.adminPanelOpen, closeAdminPanel]
   );
 
   useEffect(() => {
@@ -76,15 +79,15 @@ export function AdminPanel() {
   // Move focus into dialog when it opens; restore when it closes
   useEffect(() => {
     if (state.adminPanelOpen) {
-      // Small delay to let the DOM render
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       const id = setTimeout(() => {
         const first = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
         first?.focus();
       }, 50);
       return () => clearTimeout(id);
-    } else {
-      triggerRef.current?.focus();
     }
+    previousFocusRef.current?.focus();
+    return undefined;
   }, [state.adminPanelOpen]);
 
   // Prevent body scroll while modal is open
@@ -95,7 +98,7 @@ export function AdminPanel() {
     };
   }, [state.adminPanelOpen]);
 
-  // Session timeout: auto-logout after 30 minutes of inactivity
+  // Session timeout: auto-logout after 30 minutes of inactivity (throttled)
   useEffect(() => {
     if (!state.isAdmin) {
       if (inactivityTimerRef.current) {
@@ -105,11 +108,11 @@ export function AdminPanel() {
       return;
     }
 
-    const resetInactivityTimer = () => {
+    const scheduleLogout = () => {
       if (inactivityTimerRef.current) {
         clearTimeout(inactivityTimerRef.current);
       }
-
+      lastActivityResetRef.current = Date.now();
       inactivityTimerRef.current = setTimeout(
         async () => {
           try {
@@ -117,7 +120,6 @@ export function AdminPanel() {
             const currentUser = auth.currentUser;
 
             if (currentUser) {
-              // Log the timeout event
               await logAuditEvent({
                 userId: currentUser.uid,
                 userEmail: currentUser.email || 'unknown',
@@ -147,18 +149,22 @@ export function AdminPanel() {
       );
     };
 
-    // Reset timer on mouse move, key press, or click
-    window.addEventListener('mousemove', resetInactivityTimer);
-    window.addEventListener('keydown', resetInactivityTimer);
-    window.addEventListener('click', resetInactivityTimer);
+    const handleActivity = () => {
+      if (Date.now() - lastActivityResetRef.current >= ACTIVITY_THROTTLE_MS) {
+        scheduleLogout();
+      }
+    };
 
-    // Initial timer setup
-    resetInactivityTimer();
+    window.addEventListener('mousemove', handleActivity, { passive: true });
+    window.addEventListener('keydown', handleActivity);
+    window.addEventListener('click', handleActivity);
+
+    scheduleLogout();
 
     return () => {
-      window.removeEventListener('mousemove', resetInactivityTimer);
-      window.removeEventListener('keydown', resetInactivityTimer);
-      window.removeEventListener('click', resetInactivityTimer);
+      window.removeEventListener('mousemove', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
+      window.removeEventListener('click', handleActivity);
       if (inactivityTimerRef.current) {
         clearTimeout(inactivityTimerRef.current);
       }
@@ -166,26 +172,16 @@ export function AdminPanel() {
   }, [state.isAdmin, dispatch]);
 
   if (!state.adminPanelOpen) {
-    return (
-      <button
-        ref={triggerRef}
-        onClick={toggleAdminPanel}
-        className="fixed bottom-4 right-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-colors focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-offset-2"
-        aria-label="Open admin panel"
-        title="Admin Panel"
-      >
-        <span aria-hidden="true">⚙️</span>
-      </button>
-    );
+    return null;
   }
 
   return (
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-40"
+        className="fixed inset-0 z-50 bg-black/50"
         aria-hidden="true"
-        onClick={toggleAdminPanel}
+        onClick={closeAdminPanel}
       />
 
       {/* Dialog */}
@@ -194,18 +190,19 @@ export function AdminPanel() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-panel-title"
-        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
+        className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto px-4 py-8"
       >
-        <div className="bg-white dark:bg-slate-800 w-full max-w-4xl rounded-lg shadow-xl">
+        <div className="w-full max-w-4xl rounded-lg bg-white shadow-xl dark:bg-slate-800">
           {/* Header */}
-          <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 p-6">
+          <div className="flex items-center justify-between border-b border-gray-200 p-6 dark:border-slate-700">
             <h1 id="admin-panel-title" className="text-2xl font-bold text-gray-900 dark:text-white">
               Admin Panel
             </h1>
             <button
-              onClick={toggleAdminPanel}
+              type="button"
+              onClick={closeAdminPanel}
               aria-label="Close admin panel"
-              className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-2xl leading-none focus:outline-none focus:ring-2 focus:ring-teal-500 rounded"
+              className="rounded text-2xl leading-none text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:hover:text-gray-300"
             >
               ✕
             </button>
@@ -213,8 +210,8 @@ export function AdminPanel() {
 
           {/* Auth Section */}
           {!state.isAdmin && (
-            <div className="border-b border-gray-200 dark:border-slate-700 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div className="border-b border-gray-200 p-6 dark:border-slate-700">
+              <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
                 Admin Login
               </h2>
               <AdminAuth />
@@ -225,21 +222,22 @@ export function AdminPanel() {
           {state.isAdmin && (
             <>
               <div
-                className="flex border-b border-gray-200 dark:border-slate-700 overflow-x-auto"
+                className="flex overflow-x-auto border-b border-gray-200 dark:border-slate-700"
                 role="tablist"
               >
                 {(['dashboard', 'messages', 'content', 'users', 'settings'] as const).map((tab) => (
                   <button
+                    type="button"
                     key={tab}
                     role="tab"
                     aria-selected={activeTab === tab}
                     aria-controls={`tabpanel-${tab}`}
                     id={`tab-${tab}`}
                     onClick={() => setActiveTab(tab)}
-                    className={`flex-1 px-4 py-3 font-medium transition-colors capitalize focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500 ${
+                    className={`flex-1 px-4 py-3 font-medium capitalize transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500 ${
                       activeTab === tab
-                        ? 'text-teal-600 border-b-2 border-teal-600 bg-teal-50 dark:bg-slate-700'
-                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                        ? 'border-b-2 border-teal-600 bg-teal-50 text-teal-600 dark:bg-slate-700'
+                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
                     {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -266,3 +264,5 @@ export function AdminPanel() {
     </>
   );
 }
+
+export default AdminPanel;

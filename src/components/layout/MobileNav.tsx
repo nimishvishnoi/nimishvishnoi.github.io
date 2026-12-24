@@ -1,10 +1,11 @@
 /**
  * Mobile Navigation Component
  */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FiCpu, FiDownload, FiX } from 'react-icons/fi';
 import { navigationLinks } from '@/constants/site';
+import { useContent } from '@hooks/useContent';
 import { downloadGeneratedResume } from '@/utils/resume';
 
 interface MobileNavProps {
@@ -12,7 +13,41 @@ interface MobileNavProps {
   onClose: () => void;
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
 export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) => {
+  const { content } = useContent();
+  const navRef = useRef<HTMLElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const first = navRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
+
+    const handleTab = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !navRef.current) return;
+      const focusable = Array.from(navRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+      const firstEl = focusable[0];
+      const lastEl = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === firstEl) {
+        event.preventDefault();
+        lastEl.focus();
+      } else if (!event.shiftKey && document.activeElement === lastEl) {
+        event.preventDefault();
+        firstEl.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleTab);
+    return () => {
+      document.removeEventListener('keydown', handleTab);
+      previousFocusRef.current?.focus();
+    };
+  }, []);
+
   const handleNavClick = (href: string): void => {
     const element = document.querySelector(href);
     if (element) {
@@ -34,6 +69,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
 
       {/* Menu */}
       <motion.nav
+        ref={navRef}
         id="mobile-navigation"
         role="dialog"
         aria-modal="true"
@@ -110,7 +146,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeSection, onClose }) 
               type="button"
               onClick={() => {
                 onClose();
-                void downloadGeneratedResume();
+                void downloadGeneratedResume(content);
               }}
               className="mobile-nav-action mobile-nav-action--primary"
             >

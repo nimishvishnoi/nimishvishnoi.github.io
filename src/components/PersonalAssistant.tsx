@@ -6,7 +6,16 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { FiCpu, FiMessageCircle, FiSend, FiUser, FiX } from 'react-icons/fi';
+import {
+  FiCheck,
+  FiCopy,
+  FiCpu,
+  FiMessageCircle,
+  FiSend,
+  FiTrash2,
+  FiUser,
+  FiX,
+} from 'react-icons/fi';
 import analytics from '@services/analytics';
 
 const ASSISTANT_API_URL =
@@ -14,7 +23,11 @@ const ASSISTANT_API_URL =
   'https://nimish-portfolio-assistant.nnimish75.workers.dev';
 const MAX_QUERY_LENGTH = 1000;
 const MAX_MESSAGES = 40;
+const MAX_HISTORY_MESSAGES = 4;
+const MAX_HISTORY_CONTENT_LENGTH = 400;
 const MAX_SESSION_QUESTIONS = 12;
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 const starterQuestions = [
   'What is Nimish’s current role?',
   'Which projects has he worked on?',
@@ -149,9 +162,13 @@ export const PersonalAssistant: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionQuestionCount, setSessionQuestionCount] = useState(0);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const messageIdRef = useRef(1);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const launchButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     const messagesEnd = messagesEndRef.current;
@@ -161,7 +178,13 @@ export const PersonalAssistant: React.FC = () => {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    if (isOpen) inputRef.current?.focus();
+    if (isOpen) {
+      wasOpenRef.current = true;
+      inputRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      launchButtonRef.current?.focus();
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -171,18 +194,51 @@ export const PersonalAssistant: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   const appendMessage = (message: Omit<ChatMessage, 'id'>) => {
     setMessages((currentMessages) =>
       [...currentMessages, { ...message, id: messageIdRef.current++ }].slice(-MAX_MESSAGES)
     );
+  };
+
+  const clearConversation = () => {
+    setMessages([initialMessage]);
+    setError(null);
+    setCopiedId(null);
+    inputRef.current?.focus();
+  };
+
+  const copyMessage = async (id: number, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 2000);
+    } catch {
+      setError('Could not copy answer to clipboard.');
+    }
   };
 
   const submitQuery = async (event: FormEvent<HTMLFormElement>) => {
@@ -196,11 +252,18 @@ export const PersonalAssistant: React.FC = () => {
       return;
     }
 
+    const history = messages
+      .filter((message) => message.id !== 0)
+      .slice(-MAX_HISTORY_MESSAGES)
+      .map((message) => ({
+        role: message.role,
+        content: message.content.slice(0, MAX_HISTORY_CONTENT_LENGTH),
+      }));
+
     setError(null);
     setQuery('');
     appendMessage({ role: 'user', content: trimmedQuery });
-    const nextQuestionCount = sessionQuestionCount + 1;
-    setSessionQuestionCount(nextQuestionCount);
+    setSessionQuestionCount((count) => count + 1);
     setIsLoading(true);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15_000);
@@ -209,7 +272,9 @@ export const PersonalAssistant: React.FC = () => {
       const response = await fetch(ASSISTANT_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: trimmedQuery }),
+        body: JSON.stringify(
+          history.length > 0 ? { query: trimmedQuery, history } : { query: trimmedQuery }
+        ),
         signal: controller.signal,
       });
       const payload = (await response.json()) as AssistantResponse;
@@ -235,6 +300,7 @@ export const PersonalAssistant: React.FC = () => {
       );
     } catch (requestError) {
       if (requestError instanceof DOMException && requestError.name === 'AbortError') {
+        void analytics.logAssistantQuestion('out_of_scope', 'error');
         setError('The assistant took too long to respond. Please try again.');
         return;
       }
@@ -260,7 +326,9 @@ export const PersonalAssistant: React.FC = () => {
     <div className="fixed bottom-5 right-5 z-50 sm:bottom-6 sm:right-6">
       {isOpen && (
         <section
+          ref={dialogRef}
           role="dialog"
+          aria-modal="false"
           aria-label="Personal AI portfolio assistant"
           className="assistant-panel mb-4 flex h-[min(39rem,calc(100vh-7rem))] w-[min(25rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[1.35rem]"
         >
@@ -274,14 +342,27 @@ export const PersonalAssistant: React.FC = () => {
                 <h2 className="text-sm font-semibold">Ask about Nimish’s work</h2>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close portfolio assistant"
-              className="assistant-close rounded-lg p-2"
-            >
-              <FiX aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={clearConversation}
+                  aria-label="Clear conversation"
+                  title="Clear conversation"
+                  className="assistant-close rounded-lg p-2"
+                >
+                  <FiTrash2 aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close portfolio assistant"
+                className="assistant-close rounded-lg p-2"
+              >
+                <FiX aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           <div
@@ -310,7 +391,27 @@ export const PersonalAssistant: React.FC = () => {
                   }`}
                 >
                   {message.role === 'assistant' ? (
-                    <AssistantMarkdown content={message.content} />
+                    <>
+                      <AssistantMarkdown content={message.content} />
+                      {message.id !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void copyMessage(message.id, message.content)}
+                          aria-label={copiedId === message.id ? 'Answer copied' : 'Copy answer'}
+                          className="mt-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-slate-500 transition-colors hover:bg-black/5 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                        >
+                          {copiedId === message.id ? (
+                            <>
+                              <FiCheck aria-hidden="true" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <FiCopy aria-hidden="true" /> Copy
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </>
                   ) : (
                     message.content
                   )}
@@ -388,6 +489,7 @@ export const PersonalAssistant: React.FC = () => {
       )}
 
       <button
+        ref={launchButtonRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}

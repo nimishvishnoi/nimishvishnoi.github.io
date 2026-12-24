@@ -1,5 +1,5 @@
 /**
- * useScrollSpy Hook - Track active section during scroll
+ * useScrollSpy Hook - Track active section during scroll using rAF throttling
  */
 import { useEffect, useState } from 'react';
 
@@ -22,7 +22,10 @@ export const useScrollSpy = (
       return undefined;
     }
 
+    let rafId: number | null = null;
+
     const updateActiveSection = (): void => {
+      rafId = null;
       const currentScroll = window.scrollY + offset;
       let currentSection = sections[0].id;
 
@@ -34,17 +37,25 @@ export const useScrollSpy = (
         }
       }
 
-      setActiveSection(currentSection);
+      setActiveSection((previous) => (previous === currentSection ? previous : currentSection));
+    };
+
+    const scheduleUpdate = (): void => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
     };
 
     updateActiveSection();
 
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, [offset, sectionIds]);
 

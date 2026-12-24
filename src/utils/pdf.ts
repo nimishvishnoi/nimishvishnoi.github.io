@@ -16,6 +16,13 @@ const PAGE_HEIGHT = 842;
 const MARGIN = 40;
 const LINE_HEIGHT = 16;
 
+const DEFAULT_SKILL_CATEGORIES: Record<string, string> = {
+  frontend: 'Frontend Development',
+  backend: 'Backend Development',
+  database: 'Databases',
+  tools: 'Tools & Cloud Platforms',
+};
+
 const addSectionHeading = (doc: jsPDF, title: string, y: number): number => {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
@@ -46,7 +53,8 @@ export const createResumePdfDocument = (
   skills: Skill[],
   projects: Project[],
   contactInfo: ContactInfo,
-  achievements: Achievement[]
+  achievements: Achievement[],
+  skillCategories: Record<string, string> = DEFAULT_SKILL_CATEGORIES
 ): jsPDF => {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   let y = MARGIN;
@@ -128,22 +136,21 @@ export const createResumePdfDocument = (
         y += lines.length * LINE_HEIGHT;
       });
 
-      const techText = item.technologies.join(', ');
+      const techText = `Technologies: ${item.technologies.join(', ')}`;
       y += 6;
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(10);
-      doc.text(`Technologies: ${techText}`, MARGIN, y);
-      y += LINE_HEIGHT * 1.6;
+      const techLines = doc.splitTextToSize(techText, PAGE_WIDTH - MARGIN * 2);
+      if (y + techLines.length * LINE_HEIGHT > PAGE_HEIGHT - MARGIN) {
+        doc.addPage();
+        y = MARGIN;
+      }
+      doc.text(techLines, MARGIN, y);
+      y += techLines.length * LINE_HEIGHT + 10;
     });
   });
 
   y = addSectionHeading(doc, 'Skills', y);
-  const skillCategories = {
-    frontend: 'Frontend Development',
-    backend: 'Backend Development',
-    database: 'Database',
-    tools: 'Tools & Technologies',
-  };
   const groupedSkills = skills.reduce(
     (acc, skill) => {
       if (!acc[skill.category]) acc[skill.category] = [];
@@ -157,7 +164,11 @@ export const createResumePdfDocument = (
     y = addPageBreakIfNeeded(doc, y);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.text(skillCategories[category as keyof typeof skillCategories], MARGIN, y);
+    doc.text(
+      skillCategories[category] ?? DEFAULT_SKILL_CATEGORIES[category] ?? category,
+      MARGIN,
+      y
+    );
     y += LINE_HEIGHT;
     const skillNames = categorySkills.map((s: Skill) => s.name).join(', ');
     y = addParagraph(doc, skillNames, y);
@@ -227,7 +238,8 @@ export const generateResumePdf = (
   skills: Skill[],
   projects: Project[],
   contactInfo: ContactInfo,
-  achievements: Achievement[]
+  achievements: Achievement[],
+  skillCategories?: Record<string, string>
 ): void => {
   createResumePdfDocument(
     summary,
@@ -236,6 +248,7 @@ export const generateResumePdf = (
     skills,
     projects,
     contactInfo,
-    achievements
+    achievements,
+    skillCategories
   ).save('Nimish_Vishnoi_Resume.pdf');
 };

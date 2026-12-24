@@ -1,0 +1,59 @@
+# Nimish Vishnoi
+
+> Staff Engineer at Nagarro with 8+ years of full-stack engineering experience across C#/.NET, React, AWS, and databases. I build APIs and web applications, guide technical decisions and reviews, and support CI/CD and production reliability.
+
+## Overview
+
+- **Role:** Staff Engineer at Nagarro
+- **Location:** Noida, Uttar Pradesh, India
+- **Portfolio:** https://nimishvishnoi.github.io/
+- **Résumé (PDF):** https://nimishvishnoi.github.io/Nimish_Resume.pdf
+- **GitHub:** https://github.com/nimishvishnoi
+- **LinkedIn:** https://www.linkedin.com/in/nimishvishnoi
+
+I build C#/.NET APIs and React applications, working across database design, deployment, and production support. My database experience includes SQL Server and PostgreSQL.
+
+I guide technical decisions and code reviews, and work with AWS, Azure Pipelines, TeamCity, and site reliability tools to support dependable releases and production operations.
+
+## Skills
+
+- **Backend Development:** C#, Python, .NET Core, ASP.NET MVC, RESTful Web Services
+- **Frontend Development:** JavaScript, React, Stencil, HTML, CSS, jQuery, Bootstrap, Responsive Web Design
+- **Tools & Cloud Platforms:** Git, AWS, Azure Pipelines, TeamCity, Software Testing, Site Reliability Engineering
+- **Databases:** SQL Server, MongoDB, PostgreSQL
+
+## Experience
+
+- **Staff Engineer, Nagarro** (2025-07 – Present, Noida, Uttar Pradesh, India)
+- **Associate Staff Engineer, Nagarro** (2023-10 – 2025-07, Noida, Uttar Pradesh, India)
+- **Senior Engineer, Nagarro** (2021-11 – 2023-10, Noida, Uttar Pradesh, India)
+- **Junior System Analyst, Contata Solutions** (2020-01 – 2021-11, Noida, Uttar Pradesh, India)
+- **Junior Software Engineer, Wildnet Technologies** (2018-08 – 2019-12, Noida, Uttar Pradesh, India)
+
+## Selected Projects
+
+- **ESI Synthesis (2020):** Enterprise order-to-cash software supporting logistics and commercial workflows for Oil and Gas companies. [C#, ASP.Net, SQL Server, JavaScript]
+- **Bizzalley (2019):** Customer engagement platform for connecting businesses with prospects and managing inquiries. [.NET MVC, API, Firebase, JavaScript, SQL Server]
+- **L & L Automotive (2019):** Automotive catalog site for browsing vehicles and filtering the catalogue by model. [.NET MVC, jQuery, SQL Server]
+- **Anomaly Detection in Data Center (2018):** Data-center anomaly detection project using unsupervised learning to identify unexpected patterns in datasets. [Python, Machine Learning]
+- **ClicFlyer (2018):** Web platform for managing flyers and promotional offers. [.NET MVC, API, jQuery, SQL Server]
+- **BBMS (2017):** Blood bank management system for maintaining stock and donor and receiver records, delivered as desktop and web applications. [Java, MySQL]
+- **College Fest Website (2017):** Annual college-fest website for event registration, schedules and event information. [PHP, JavaScript, MySQL, Bootstrap]
+- **MAC Verification App (2017):** Android app that checks device MAC addresses against a backend database to help prevent unauthorized distribution. [Android, PHP, MySQL, API, Bootstrap]
+
+## Education
+
+- **Bachelor of Technology** in Computer Science & Engineering, Hindustan College of Science & Technology (2014 - 2018)
+- **Intermediate** in Physics, Chemistry, Maths, Morning Star (2012 - 2014)
+- **High School** in High School, Hind Angles Public School (2010 - 2012)
+
+## Achievements
+
+- **Runner-up in Smart India Hackathon 2017** (2017) — Earned runner-up recognition in SIH 2017, including recognition from the ISRO Chairman.
+- **College Fest Technical and Web Coordinator** (2017) — Coordinated technical execution and built the fest website for event registration, schedules, and public information.
+
+## Contact
+
+- Email: nimish.vishnoi@rocketmail.com
+- Phone: +91 829-971-8692
+- Location: Noida, Uttar Pradesh, India
