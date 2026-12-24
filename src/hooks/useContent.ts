@@ -15,18 +15,6 @@ import type {
 } from '../types';
 import type { AboutContent } from '../services/content';
 import { isFirebaseConfigured } from '../services/firebaseConfig';
-import {
-  getAbout,
-  getSkills,
-  getSkillCategories,
-  getProjects,
-  getExperiences,
-  getEducation,
-  getAchievements,
-  getContactInfo,
-  getSocialLinks,
-  getSummary,
-} from '../services/content';
 
 export interface PortfolioContent {
   about: AboutContent;
@@ -140,51 +128,49 @@ function loadPortfolioContent(bypassCache = false): Promise<PortfolioContent> {
   }
 
   if (!sharedContentRequest || bypassCache) {
-    sharedContentRequest = Promise.all([
-      getAbout(),
-      getSkills(),
-      getSkillCategories(),
-      getProjects(),
-      getExperiences(),
-      getEducation(),
-      getAchievements(),
-      getContactInfo(),
-      getSocialLinks(),
-      getSummary(),
-    ])
-      .then(
-        ([
-          about,
-          fetchedSkills,
-          fetchedSkillCategories,
-          fetchedProjects,
-          fetchedExperiences,
-          fetchedEducation,
-          fetchedAchievements,
-          fetchedContact,
-          fetchedSocialLinks,
-          fetchedSummary,
-        ]) => {
-          const loaded: PortfolioContent = {
-            about,
-            skills: fetchedSkills,
-            skillCategories: fetchedSkillCategories,
-            projects: fetchedProjects,
-            experiences: fetchedExperiences,
-            education: fetchedEducation,
-            achievements: fetchedAchievements,
-            contactInfo: fetchedContact,
-            socialLinks: fetchedSocialLinks,
-            summary: fetchedSummary,
-          };
-          writeCachedContent(loaded);
-          return loaded;
-        }
-      )
-      .catch((error: unknown) => {
-        sharedContentRequest = null;
-        throw error;
-      });
+    sharedContentRequest = (async () => {
+      const contentService = await import('../services/content');
+      const [
+        about,
+        fetchedSkills,
+        fetchedSkillCategories,
+        fetchedProjects,
+        fetchedExperiences,
+        fetchedEducation,
+        fetchedAchievements,
+        fetchedContact,
+        fetchedSocialLinks,
+        fetchedSummary,
+      ] = await Promise.all([
+        contentService.getAbout(),
+        contentService.getSkills(),
+        contentService.getSkillCategories(),
+        contentService.getProjects(),
+        contentService.getExperiences(),
+        contentService.getEducation(),
+        contentService.getAchievements(),
+        contentService.getContactInfo(),
+        contentService.getSocialLinks(),
+        contentService.getSummary(),
+      ]);
+      const loaded: PortfolioContent = {
+        about,
+        skills: fetchedSkills,
+        skillCategories: fetchedSkillCategories,
+        projects: fetchedProjects,
+        experiences: fetchedExperiences,
+        education: fetchedEducation,
+        achievements: fetchedAchievements,
+        contactInfo: fetchedContact,
+        socialLinks: fetchedSocialLinks,
+        summary: fetchedSummary,
+      };
+      writeCachedContent(loaded);
+      return loaded;
+    })().catch((error: unknown) => {
+      sharedContentRequest = null;
+      throw error;
+    });
   }
   return sharedContentRequest;
 }
@@ -226,8 +212,10 @@ export function useContent() {
       }
     }
 
-    void load();
+    // Let the static fallback paint before loading Firestore and App Check.
+    const loadTimer = window.setTimeout(() => void load(), 800);
     return () => {
+      window.clearTimeout(loadTimer);
       cancelled = true;
       contentListeners.delete(handleUpdate);
     };
