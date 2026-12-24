@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
-      sourcemap: false,
+      sourcemap: true,
       minify: 'terser',
       chunkSizeWarningLimit: 700,
       rolldownOptions: {

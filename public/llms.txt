@@ -2,6 +2,13 @@
 
 > Staff Engineer at Nagarro with 8+ years of full-stack engineering experience across C#/.NET, React, AWS, and databases. I build APIs and web applications, guide technical decisions and reviews, and support CI/CD and production reliability.
 
+## Key links
+
+- [Portfolio homepage](https://nimishvishnoi.github.io/)
+- [Résumé PDF](https://nimishvishnoi.github.io/Nimish_Resume.pdf)
+- [GitHub profile](https://github.com/nimishvishnoi)
+- [LinkedIn profile](https://www.linkedin.com/in/nimishvishnoi)
+
 ## Overview
 
 - **Role:** Staff Engineer at Nagarro
