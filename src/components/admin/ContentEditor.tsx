@@ -2,7 +2,7 @@
  * ContentEditor — full CRUD admin panel for all portfolio content.
  * Reads from and writes to Firestore.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getAuth } from 'firebase/auth';
 import { useAppState } from '../../hooks/useAppState';
 import { invalidateContentCache } from '../../hooks/useContent';
@@ -13,7 +13,6 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
-  addDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import { getDb, getFirebaseApp } from '../../services/firebase.firestore';
@@ -174,6 +173,8 @@ export function ContentEditor() {
   const [activeSection, setActiveSection] = useState<ContentSection>('about');
   const [docs, setDocs] = useState<FirestoreDoc[]>([]);
   const [isLoadingDocs, setIsLoadingDocs] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const loadRequestRef = useRef(0);
   const [editingDoc, setEditingDoc] = useState<FirestoreDoc | null>(null);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -181,6 +182,9 @@ export function ContentEditor() {
 
   useEffect(() => {
     void loadSection(activeSection);
+    return () => {
+      loadRequestRef.current += 1;
+    };
   }, [activeSection]);
 
   if (!state.isAdmin) {
@@ -192,25 +196,35 @@ export function ContentEditor() {
   }
 
   async function loadSection(section: ContentSection) {
+    const requestId = ++loadRequestRef.current;
     setEditingDoc(null);
     setFormValues({});
+    setLoadError('');
     setIsLoadingDocs(true);
     try {
       const db = getDb();
       if (SINGLETON_SECTIONS.includes(section)) {
         const snap = await getDoc(doc(db, 'portfolio', section));
-        setDocs(snap.exists() ? [{ id: section, ...snap.data() }] : []);
+        if (requestId === loadRequestRef.current) {
+          setDocs(snap.exists() ? [{ id: section, ...snap.data() }] : []);
+        }
       } else {
         const snap = await getDocs(collection(db, section));
         const loaded = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
-        setDocs(loaded);
+        if (requestId === loadRequestRef.current) setDocs(loaded);
       }
     } catch (err) {
-      console.error('Failed to load section:', err);
+      if (requestId === loadRequestRef.current) {
+        setDocs([]);
+        setLoadError(
+          'Could not load this section. Check your connection and admin access, then retry.'
+        );
+        if (import.meta.env.DEV) console.error('Failed to load section:', err);
+      }
     } finally {
-      setIsLoadingDocs(false);
+      if (requestId === loadRequestRef.current) setIsLoadingDocs(false);
     }
   }
 
@@ -262,8 +276,9 @@ export function ContentEditor() {
         await setDoc(doc(db, activeSection, editingDoc.id), data, { merge: true });
       } else {
         action = 'content_created';
-        const newRef = await addDoc(collection(db, activeSection), data);
-        await setDoc(newRef, { ...data, id: newRef.id }, { merge: true });
+        const newRef = doc(collection(db, activeSection));
+        data.id = newRef.id;
+        await setDoc(newRef, data);
         savedId = `${activeSection}/${newRef.id}`;
       }
 
@@ -418,13 +433,29 @@ export function ContentEditor() {
             )}
           </div>
 
+          {loadError && (
+            <div
+              role="alert"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300"
+            >
+              <span>{loadError}</span>
+              <button
+                type="button"
+                onClick={() => void loadSection(activeSection)}
+                className="font-medium underline underline-offset-2"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {isLoadingDocs ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-10 animate-pulse rounded bg-gray-100 dark:bg-slate-700" />
               ))}
             </div>
-          ) : docs.length === 0 ? (
+          ) : loadError ? null : docs.length === 0 ? (
             <p className="text-sm text-gray-500 dark:text-gray-400">
               No data yet.{' '}
               {!isSingleton && (
