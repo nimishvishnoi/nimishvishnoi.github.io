@@ -138,9 +138,7 @@ const writeSubmissionTimestamps = (timestamps: number[]): void => {
 /**
  * Submit contact form with client-side validation and a Realtime Database write
  */
-export const submitContactForm = async (
-  formData: ContactFormData
-): Promise<void> => {
+export const submitContactForm = async (formData: ContactFormData): Promise<void> => {
   // Spam detection
   if (detectSpam(formData)) {
     throw new Error('Your message was flagged as spam. Please review your content and try again.');
@@ -256,3 +254,4 @@ export const recordContactFormSubmission = (timeWindowMs: number = 3600000): voi
   timestamps.push(Date.now());
   writeSubmissionTimestamps(timestamps);
 };
+
