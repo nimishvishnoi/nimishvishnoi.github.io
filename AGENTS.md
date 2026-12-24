@@ -12,8 +12,18 @@ This is a **production-grade personal portfolio website** for a Staff Engineer, 
 ## Quick Start Commands
 
 ```bash
+# Install pinned tooling and dependencies
+npm install --global corepack@0.37.0
+corepack enable
+yarn install --immutable
+
 # Development
 yarn dev              # Start dev server on port 3000
+
+# Cloudflare Worker dependencies
+cd worker
+npm ci
+cd ..
 
 # Building & Deployment
 yarn build            # TypeScript check + Vite build

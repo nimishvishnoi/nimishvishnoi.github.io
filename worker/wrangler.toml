@@ -1,6 +1,6 @@
 name = "nimish-portfolio-assistant"
 main = "src/index.ts"
-compatibility_date = "2026-11-14"
+compatibility_date = "2026-12-24"
 workers_dev = true
 
 [observability]

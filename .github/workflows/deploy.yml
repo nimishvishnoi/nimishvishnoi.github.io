@@ -13,9 +13,6 @@ permissions:
   contents: read
 
 env:
-  # This repository uses separate lockfiles, not Yarn workspaces.
-  YARN_WORKSPACES_EXPERIMENTAL: 'false'
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -45,13 +42,18 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'yarn'
+
+      - name: Install Corepack and enable Yarn
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --immutable
 
       - name: Audit frontend dependencies
-        run: yarn audit --groups dependencies --level high
+        run: yarn npm audit --recursive --environment production --severity high
 
       - name: Check formatting
         run: yarn format:check
@@ -112,13 +114,18 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'yarn'
+
+      - name: Install Corepack and enable Yarn
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --immutable
 
       - name: Audit frontend dependencies
-        run: yarn audit --groups dependencies --level high
+        run: yarn npm audit --recursive --environment production --severity high
 
       - name: Check formatting
         run: yarn format:check
