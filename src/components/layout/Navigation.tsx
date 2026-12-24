@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FaMoon, FaSun } from 'react-icons/fa';
 import { FiCpu, FiDownload } from 'react-icons/fi';
 import { navigationLinks } from '@/constants/site';
+import { useContent } from '@hooks/useContent';
 import { downloadGeneratedResume } from '@/utils/resume';
 
 interface NavigationProps {
@@ -18,6 +19,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   darkMode,
   onToggleDarkMode,
 }) => {
+  const { content } = useContent();
   const openAssistant = () => window.dispatchEvent(new Event('portfolio:open-assistant'));
 
   const handleClick = (href: string): void => {
@@ -64,7 +66,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => void downloadGeneratedResume()}
+            onClick={() => void downloadGeneratedResume(content)}
             aria-label="Download résumé PDF"
             title="Download résumé PDF"
             className="nav-icon-button"

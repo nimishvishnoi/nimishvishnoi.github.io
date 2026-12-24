@@ -2,11 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { FiArrowUpRight, FiCode, FiLayers } from 'react-icons/fi';
 import { SectionTitle } from '@components/ui';
 import { useContent } from '@hooks/useContent';
+import analytics from '@services/analytics';
 
 const filterLabels: Record<string, string> = {
   all: 'All work',
   web: 'Web products',
   app: 'Applications',
+  card: 'Other',
+};
+
+const categoryLabels: Record<string, string> = {
+  web: 'Web product',
+  app: 'Application',
   card: 'Other',
 };
 
@@ -36,7 +43,7 @@ export const ProjectsSection: React.FC = () => {
       <div className="container-custom relative">
         <div className="projects-heading-row">
           <SectionTitle
-            eyebrow="03 / Selected work"
+            eyebrow="04 / Selected work"
             title="Built for real-world use."
             subtitle="A selection of applications and web projects across product, business and data workflows."
           />
@@ -77,7 +84,7 @@ export const ProjectsSection: React.FC = () => {
                 <div className="project-card-meta">
                   <span>{project.year}</span>
                   <span aria-hidden="true">/</span>
-                  <span>{project.category === 'app' ? 'Application' : 'Web product'}</span>
+                  <span>{categoryLabels[project.category] ?? 'Other'}</span>
                 </div>
                 <h3>{project.title}</h3>
                 <p className="project-card-description">{project.description}</p>
@@ -91,6 +98,9 @@ export const ProjectsSection: React.FC = () => {
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => {
+                      void analytics.logProjectClick(project.id, project.title);
+                    }}
                     className="project-card-link"
                   >
                     View {project.title} <FiArrowUpRight aria-hidden="true" />

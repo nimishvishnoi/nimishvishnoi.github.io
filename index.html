@@ -9,11 +9,24 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('darkMode');
+        var d =
+          s === 'true' || (s === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (d) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        } else {
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    </script>
     <meta
       http-equiv="Content-Security-Policy"
       content="
       default-src 'self';
-      script-src 'self' 'sha256-d7Bs8m/xRzB89lNfaR9afE97hMdAj3nk8x/S8x5HI1M=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/;
+      script-src 'self' 'sha256-tstFnYpImfpYC2H/ZmZlYn7Logmt4Nvjfs30/Vkfg1k=' 'sha256-d7Bs8m/xRzB89lNfaR9afE97hMdAj3nk8x/S8x5HI1M=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/;
       script-src-attr 'none';
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       img-src 'self' data: https: https://lh3.googleusercontent.com;

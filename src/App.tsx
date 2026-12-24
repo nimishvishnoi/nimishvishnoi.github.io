@@ -1,9 +1,8 @@
 /**
  * Main App Component
  */
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { HelmetProvider } from 'react-helmet-async';
 import { Header, Navigation, MobileHeader, MobileNav, ScrollToTopButton } from '@components/layout';
 import {
   AboutSection,
@@ -12,19 +11,25 @@ import {
   ProjectsSection,
   ContactSection,
 } from '@components/sections';
-import { useScrollSpy, useMobileNav, useDarkMode } from '@hooks';
+import { useScrollSpy, useMobileNav, useDarkMode, useContent } from '@hooks';
 import { useAppState } from '@hooks/useAppState';
 import { sectionIds } from '@/constants/site';
 import { ErrorBoundary } from '@components/ErrorBoundary';
-import { AdminPanel } from '@components/admin/AdminPanel';
 import { MessageToast } from '@components/ui/MessageToast';
 import { updateSEOMetadata, seoDefaults } from '@/utils/seo';
+import { downloadGeneratedResume } from '@/utils/resume';
 import analytics from '@services/analytics';
 import { useTranslation } from 'react-i18next';
 import { PersonalAssistant } from './components/PersonalAssistant';
+import { CommandPalette } from './components/CommandPalette';
+
+const AdminPanel = lazy(() =>
+  import('@components/admin/AdminPanel').then((mod) => ({ default: mod.AdminPanel }))
+);
 
 const AppContent: React.FC = () => {
   const { activeSection } = useScrollSpy(sectionIds);
+  const { content } = useContent();
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     const target = hash === 'portfolio' ? 'projects' : hash;
@@ -37,6 +42,48 @@ const AppContent: React.FC = () => {
   const { language: i18nLanguage, changeLanguage } = i18n;
   const currentYear = new Date().getFullYear();
 
+  const openAdmin = useCallback(() => {
+    dispatch({ type: 'TOGGLE_ADMIN_PANEL' });
+  }, [dispatch]);
+
+  const openAssistant = useCallback(() => {
+    window.dispatchEvent(new Event('portfolio:open-assistant'));
+  }, []);
+
+  const handleDownloadResume = useCallback(() => {
+    void downloadGeneratedResume(content);
+  }, [content]);
+
+  const handleCopyEmail = useCallback(() => {
+    void navigator.clipboard
+      .writeText(content.contactInfo.email)
+      .then(() => {
+        dispatch({ type: 'SET_SUCCESS_MESSAGE', payload: 'Email copied to clipboard.' });
+      })
+      .catch(() => {
+        dispatch({
+          type: 'SET_ERROR',
+          payload: {
+            message: 'Could not copy email. Please copy it manually.',
+            type: 'error',
+            timestamp: Date.now(),
+          },
+        });
+      });
+  }, [content.contactInfo.email, dispatch]);
+
+  // Global shortcut: Ctrl+Shift+A / Cmd+Shift+A to open Admin Panel
+  useEffect(() => {
+    const handleAdminShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        openAdmin();
+      }
+    };
+    window.addEventListener('keydown', handleAdminShortcut);
+    return () => window.removeEventListener('keydown', handleAdminShortcut);
+  }, [openAdmin]);
+
   // The portfolio is a single page. Keep search and share metadata stable.
   useEffect(() => {
     updateSEOMetadata(seoDefaults);
@@ -44,7 +91,7 @@ const AppContent: React.FC = () => {
 
   // Retain section-level analytics independently of the document metadata.
   useEffect(() => {
-    analytics.logPageView(activeSection || 'home');
+    void analytics.logPageView(activeSection || 'home');
   }, [activeSection]);
 
   // Handle language changes
@@ -67,6 +114,13 @@ const AppContent: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen overflow-x-hidden">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+
         {/* Header */}
         <Header />
 
@@ -91,7 +145,11 @@ const AppContent: React.FC = () => {
         </AnimatePresence>
 
         {/* Main Content - Add padding-top for mobile header */}
-        <main className="site-main pt-16 text-gray-900 smooth-transition dark:text-white lg:pt-0">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="site-main pt-16 text-gray-900 smooth-transition dark:text-white lg:pt-0"
+        >
           {/* About Section */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -175,6 +233,24 @@ const AppContent: React.FC = () => {
                   >
                     LinkedIn ↗
                   </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(new Event('portfolio:open-command-palette'))
+                    }
+                    className="text-left text-xs opacity-75 transition-opacity hover:opacity-100"
+                    title="Open command palette (Ctrl+K)"
+                  >
+                    ⌘K Commands
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openAdmin}
+                    className="text-left text-xs opacity-60 transition-opacity hover:opacity-100"
+                    aria-label="Open admin panel"
+                  >
+                    Admin
+                  </button>
                 </nav>
               </div>
               <div className="site-footer-bottom mt-7 flex flex-col gap-2 border-t pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
@@ -185,14 +261,28 @@ const AppContent: React.FC = () => {
           </motion.footer>
         </main>
 
-        {/* Scroll to Top Button */}
+        {/* Scroll to Top Button (stacked above AI Assistant) */}
         <ScrollToTopButton />
 
         {/* Personal AI Portfolio Assistant */}
         <PersonalAssistant />
 
-        {/* Admin Panel */}
-        <AdminPanel />
+        {/* Command Palette (Ctrl+K / Cmd+K) */}
+        <CommandPalette
+          darkMode={darkMode}
+          onToggleDarkMode={toggleDarkMode}
+          onOpenAssistant={openAssistant}
+          onDownloadResume={handleDownloadResume}
+          onOpenAdmin={openAdmin}
+          onCopyEmail={handleCopyEmail}
+        />
+
+        {/* Admin Panel (lazy-loaded only when opened) */}
+        {state.adminPanelOpen && (
+          <Suspense fallback={null}>
+            <AdminPanel />
+          </Suspense>
+        )}
 
         {/* Message Toasts */}
         {state.error && (
@@ -217,9 +307,7 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <HelmetProvider>
-        <AppContent />
-      </HelmetProvider>
+      <AppContent />
     </ErrorBoundary>
   );
 };

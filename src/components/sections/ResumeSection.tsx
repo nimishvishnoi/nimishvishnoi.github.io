@@ -5,6 +5,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { SectionTitle, Card, Badge } from '@components/ui';
 import { useContent } from '@hooks/useContent';
+import { resumeFileUrl } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
 import { formatDate, formatDateRange } from '@/utils';
 import { groupExperiencesByEmployer } from '@/utils/groupExperiences';
@@ -22,7 +23,7 @@ export const ResumeSection: React.FC = () => {
     >
       <div className="container-custom">
         <SectionTitle
-          eyebrow="04 / Experience"
+          eyebrow="03 / Experience"
           title="Growing through the work."
           subtitle="A progression from hands-on software engineering to technical leadership, with each Nagarro promotion shown under one employer."
         />
@@ -142,12 +143,20 @@ export const ResumeSection: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              void downloadGeneratedResume();
+              void downloadGeneratedResume(content);
             }}
-            className="inline-flex w-full items-center justify-center gap-2 px-8 py-3 text-center bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-accent font-bold rounded-lg hover:shadow-lg smooth-transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary-600 to-secondary-600 px-8 py-3 text-center font-accent font-bold text-white smooth-transition hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 sm:w-auto"
           >
             Download Resume PDF
           </button>
+          <a
+            href={resumeFileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-8 py-3 text-center font-accent font-semibold text-slate-800 smooth-transition hover:border-primary-500 hover:text-primary-600 dark:border-slate-600 dark:text-slate-100 dark:hover:border-primary-400 dark:hover:text-primary-300 sm:w-auto"
+          >
+            Preview Static PDF
+          </a>
         </motion.div>
       </div>
     </section>

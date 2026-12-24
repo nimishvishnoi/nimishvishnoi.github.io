@@ -6,6 +6,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
+import { FiCheck, FiCopy } from 'react-icons/fi';
 import { SectionTitle, Card, Button, SocialLinks } from '@components/ui';
 import { LoadingOverlay } from '@components/ui/LoadingComponents';
 import { useContent } from '@hooks/useContent';
@@ -18,7 +19,7 @@ import {
   recordContactFormSubmission,
 } from '@services/firebase';
 import { loadRecaptchaScript, isRecaptchaEnabled, executeRecaptcha } from '@services/recaptcha';
-import { useFormPersistence, debounce } from '@/utils/storage';
+import { createFormPersistence, debounce } from '@/utils/storage';
 import analytics from '@services/analytics';
 import { FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
 
@@ -79,8 +80,11 @@ export const ContactSection: React.FC = () => {
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
-  const { saveToStorage, getFromStorage, clearStorage } = useFormPersistence('contact-form');
-  // Track when the user actually starts filling the form, not page load time
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const { saveToStorage, getFromStorage, clearStorage } = useMemo(
+    () => createFormPersistence('contact-form'),
+    []
+  );
   const submissionStartRef = useRef<number>(0);
 
   const {
@@ -91,47 +95,69 @@ export const ContactSection: React.FC = () => {
     formState: { errors, isSubmitting },
   } = useForm<ContactFormInputs>({
     resolver: zodResolver(contactFormSchema),
-    defaultValues: getFromStorage() || undefined,
+    defaultValues: (getFromStorage() as Partial<ContactFormInputs> | null) || undefined,
   });
 
   const formValues = useWatch({ control });
+  const subjectLength = (formValues.subject ?? '').length;
+  const messageLength = (formValues.message ?? '').length;
   const firebaseAvailable = isFirebaseEnabled;
   const recaptchaAvailable = isRecaptchaEnabled();
+  const dialHref = `tel:${contactInfo.phone.replace(/[\s()-]/g, '')}`;
 
-  // Memoize the debounced save so it isn't recreated on every render
   const debouncedSave = useMemo(
-    () => debounce((data: typeof formValues) => saveToStorage(data), 1000),
+    () =>
+      debounce((data: Record<string, unknown>) => {
+        saveToStorage(data);
+      }, 1000),
     [saveToStorage]
   );
 
-  // Auto-save form data with debouncing
+  // Auto-save form data excluding the honeypot field
   useEffect(() => {
-    debouncedSave(formValues);
+    const { website: _honeypot, ...persistable } = formValues;
+    debouncedSave(persistable);
   }, [formValues, debouncedSave]);
 
   // Load reCAPTCHA script on component mount
   useEffect(() => {
     if (recaptchaAvailable) {
-      loadRecaptchaScript().then((loaded) => {
+      void loadRecaptchaScript().then((loaded) => {
         setRecaptchaLoaded(loaded);
       });
     }
   }, [recaptchaAvailable]);
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contactInfo.email);
+      setCopiedEmail(true);
+      dispatch({ type: 'SET_SUCCESS_MESSAGE', payload: 'Email copied to clipboard.' });
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      dispatch({
+        type: 'SET_ERROR',
+        payload: {
+          message: 'Could not copy email. Please copy it manually.',
+          type: 'error',
+          timestamp: Date.now(),
+        },
+      });
+    }
+  };
+
   const onSubmit = async (data: ContactFormInputs): Promise<void> => {
-    // Record when the user actually submits — not page load time
     submissionStartRef.current = getTimestamp();
     try {
       setSubmitStatus('loading');
       setErrorMessage('');
       dispatch({ type: 'SET_FORM_SUBMITTING', payload: true });
 
-      // Honeypot check: if website field is filled, it's a bot
+      // Honeypot check: if website field is filled, silently succeed
       if (data.website && data.website.trim().length > 0) {
         setSubmitStatus('success');
         reset();
         clearStorage();
-        // No global toast for honeypot — silently succeed
         return;
       }
 
@@ -141,11 +167,9 @@ export const ContactSection: React.FC = () => {
           'You have exceeded the maximum number of submissions. Please try again in 1 hour.';
         setErrorMessage(errorMsg);
         setSubmitStatus('error');
-        // Only set local error — no global toast to avoid double feedback
         return;
       }
 
-      // Additional validation
       const validation = validateContactForm(data);
       if (!validation.isValid) {
         setErrorMessage('Please check all fields');
@@ -153,7 +177,6 @@ export const ContactSection: React.FC = () => {
         return;
       }
 
-      // Get reCAPTCHA token if available
       let recaptchaToken = '';
       if (recaptchaAvailable && recaptchaLoaded) {
         recaptchaToken = await executeRecaptcha('contact_form_submit');
@@ -162,19 +185,15 @@ export const ContactSection: React.FC = () => {
       await submitContactForm(data, recaptchaToken);
       recordContactFormSubmission();
 
-      // Calculate submission duration from when user clicked submit
       const submissionDuration = getTimestamp() - submissionStartRef.current;
 
-      // Log analytics (non-blocking) — don't let analytics failures stop success path
       try {
         await analytics.logFormSubmission('contact_form', true, submissionDuration);
       } catch (err) {
-        // Swallow analytics errors — they should not affect UX
         if (import.meta.env.DEV) console.error('Analytics logging failed:', err);
       }
 
       setSubmitStatus('success');
-      // Only show inline success — no global toast to avoid double feedback
       reset();
       clearStorage();
     } catch (error) {
@@ -185,14 +204,16 @@ export const ContactSection: React.FC = () => {
         error instanceof Error ? error.message : 'Failed to send message. Please try again.';
       setErrorMessage(errorMsg);
       setSubmitStatus('error');
-      // Only show inline error — no global toast to avoid double feedback
 
-      // Log failed submission
-      await analytics.logFormSubmission(
-        'contact_form',
-        false,
-        getTimestamp() - submissionStartRef.current
-      );
+      try {
+        await analytics.logFormSubmission(
+          'contact_form',
+          false,
+          getTimestamp() - submissionStartRef.current
+        );
+      } catch (err) {
+        if (import.meta.env.DEV) console.error('Analytics logging failed:', err);
+      }
     } finally {
       dispatch({ type: 'SET_FORM_SUBMITTING', payload: false });
     }
@@ -222,16 +243,16 @@ export const ContactSection: React.FC = () => {
           subtitle="For engineering leadership, product development or a thoughtful conversation, reach out directly."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Contact Information */}
           <div className="space-y-6">
             <Card className="contact-info-card">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary-600 text-white rounded-lg flex items-center justify-center shrink-0">
-                  <FaMapMarkerAlt size={20} />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
+                  <FaMapMarkerAlt size={20} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-[Raleway] font-bold text-lg mb-1">Location</h3>
+                  <h3 className="mb-1 font-[Raleway] text-lg font-bold">Location</h3>
                   <p className="text-gray-600 dark:text-gray-400">{contactInfo.location}</p>
                 </div>
               </div>
@@ -239,31 +260,49 @@ export const ContactSection: React.FC = () => {
 
             <Card className="contact-info-card">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-secondary-600 text-white rounded-lg flex items-center justify-center shrink-0">
-                  <FaEnvelope size={20} />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary-600 text-white">
+                  <FaEnvelope size={20} aria-hidden="true" />
                 </div>
-                <div>
-                  <h3 className="font-[Raleway] font-bold text-lg mb-1">Email</h3>
-                  <a
-                    href={`mailto:${contactInfo.email}`}
-                    className="break-all text-primary-600 dark:text-primary-400 hover:text-primary-700 smooth-transition"
-                  >
-                    {contactInfo.email}
-                  </a>
+                <div className="min-w-0 flex-1">
+                  <h3 className="mb-1 font-[Raleway] text-lg font-bold">Email</h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={`mailto:${contactInfo.email}`}
+                      className="break-all text-primary-600 smooth-transition hover:text-primary-700 dark:text-primary-400"
+                    >
+                      {contactInfo.email}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyEmail()}
+                      aria-label={copiedEmail ? 'Email copied' : 'Copy email address'}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 transition-colors hover:border-primary-400 hover:text-primary-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-primary-500 dark:hover:text-primary-300"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <FiCheck aria-hidden="true" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <FiCopy aria-hidden="true" /> Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </Card>
 
             <Card className="contact-info-card">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary-600 text-white rounded-lg flex items-center justify-center shrink-0">
-                  <FaPhone size={20} />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
+                  <FaPhone size={20} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-[Raleway] font-bold text-lg mb-1">Phone</h3>
+                  <h3 className="mb-1 font-[Raleway] text-lg font-bold">Phone</h3>
                   <a
-                    href={`tel:${contactInfo.phone}`}
-                    className="text-primary-600 dark:text-primary-400 hover:text-primary-700 smooth-transition"
+                    href={dialHref}
+                    className="text-primary-600 smooth-transition hover:text-primary-700 dark:text-primary-400"
                   >
                     {contactInfo.phone}
                   </a>
@@ -272,28 +311,41 @@ export const ContactSection: React.FC = () => {
             </Card>
 
             <Card className="contact-form-card">
-              <h3 className="font-[Raleway] font-bold text-lg mb-4">Follow Me</h3>
+              <h3 className="mb-4 font-[Raleway] text-lg font-bold">Follow Me</h3>
               <SocialLinks links={socialLinks} size="lg" />
             </Card>
           </div>
 
           {/* Contact Form */}
           <Card>
-            <h3 className="font-[Raleway] font-bold text-xl mb-6">Send Me a Message</h3>
+            <h3 className="mb-6 font-[Raleway] text-xl font-bold">Send Me a Message</h3>
 
             {/* eslint-disable-next-line react-hooks/refs */}
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               {!firebaseAvailable && (
-                <div className="mb-6 rounded-xl border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900 dark:border-yellow-600 dark:bg-yellow-900/10 dark:text-yellow-200">
-                  Contact form is disabled because Firebase is not configured. Add the required
-                  Firebase variables to <code className="font-mono">.env.local</code> and restart
-                  the app.
+                <div
+                  role="status"
+                  className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-600 dark:bg-amber-900/15 dark:text-amber-200"
+                >
+                  <p>
+                    The online message form is temporarily unavailable. You can reach me directly at{' '}
+                    <a href={`mailto:${contactInfo.email}`} className="font-semibold underline">
+                      {contactInfo.email}
+                    </a>
+                    .
+                  </p>
+                  {import.meta.env.DEV && (
+                    <p className="mt-2 text-xs opacity-80">
+                      Dev note: add Firebase variables in{' '}
+                      <code className="font-mono">.env.local</code> to enable submissions locally.
+                    </p>
+                  )}
                 </div>
               )}
 
               {/* Name Field */}
               <div>
-                <label htmlFor="name" className="block text-sm font-accent font-semibold mb-2">
+                <label htmlFor="name" className="mb-2 block font-accent text-sm font-semibold">
                   Your Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -305,10 +357,10 @@ export const ContactSection: React.FC = () => {
                   placeholder="John Doe"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'name-error' : undefined}
-                  className="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-primary-600 focus:outline-none smooth-transition"
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-gray-900 smooth-transition focus:border-primary-600 focus:outline-none dark:border-gray-600 dark:bg-slate-800 dark:text-white"
                 />
                 {errors.name && (
-                  <p id="name-error" className="text-red-500 text-sm mt-1">
+                  <p id="name-error" className="mt-1 text-sm text-red-500">
                     {errors.name.message}
                   </p>
                 )}
@@ -316,7 +368,7 @@ export const ContactSection: React.FC = () => {
 
               {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-accent font-semibold mb-2">
+                <label htmlFor="email" className="mb-2 block font-accent text-sm font-semibold">
                   Your Email <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -328,10 +380,10 @@ export const ContactSection: React.FC = () => {
                   placeholder="john@example.com"
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'email-error' : undefined}
-                  className="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-primary-600 focus:outline-none smooth-transition"
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-gray-900 smooth-transition focus:border-primary-600 focus:outline-none dark:border-gray-600 dark:bg-slate-800 dark:text-white"
                 />
                 {errors.email && (
-                  <p id="email-error" className="text-red-500 text-sm mt-1">
+                  <p id="email-error" className="mt-1 text-sm text-red-500">
                     {errors.email.message}
                   </p>
                 )}
@@ -339,7 +391,7 @@ export const ContactSection: React.FC = () => {
 
               {/* Phone Field */}
               <div>
-                <label htmlFor="phone" className="block text-sm font-accent font-semibold mb-2">
+                <label htmlFor="phone" className="mb-2 block font-accent text-sm font-semibold">
                   Your Phone
                 </label>
                 <input
@@ -351,10 +403,10 @@ export const ContactSection: React.FC = () => {
                   placeholder="+91 9876543210"
                   aria-invalid={Boolean(errors.phone)}
                   aria-describedby={errors.phone ? 'phone-error' : undefined}
-                  className="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-primary-600 focus:outline-none smooth-transition"
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-gray-900 smooth-transition focus:border-primary-600 focus:outline-none dark:border-gray-600 dark:bg-slate-800 dark:text-white"
                 />
                 {errors.phone && (
-                  <p id="phone-error" className="text-red-500 text-sm mt-1">
+                  <p id="phone-error" className="mt-1 text-sm text-red-500">
                     {errors.phone.message}
                   </p>
                 )}
@@ -362,9 +414,14 @@ export const ContactSection: React.FC = () => {
 
               {/* Subject Field */}
               <div>
-                <label htmlFor="subject" className="block text-sm font-accent font-semibold mb-2">
-                  Subject <span className="text-red-500">*</span>
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <label htmlFor="subject" className="font-accent text-sm font-semibold">
+                    Subject <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {subjectLength}/{CONTACT_LIMITS.subjectMax}
+                  </span>
+                </div>
                 <input
                   {...register('subject')}
                   id="subject"
@@ -374,10 +431,10 @@ export const ContactSection: React.FC = () => {
                   placeholder="Project Discussion"
                   aria-invalid={Boolean(errors.subject)}
                   aria-describedby={errors.subject ? 'subject-error' : undefined}
-                  className="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-primary-600 focus:outline-none smooth-transition"
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-gray-900 smooth-transition focus:border-primary-600 focus:outline-none dark:border-gray-600 dark:bg-slate-800 dark:text-white"
                 />
                 {errors.subject && (
-                  <p id="subject-error" className="text-red-500 text-sm mt-1">
+                  <p id="subject-error" className="mt-1 text-sm text-red-500">
                     {errors.subject.message}
                   </p>
                 )}
@@ -398,9 +455,14 @@ export const ContactSection: React.FC = () => {
 
               {/* Message Field */}
               <div>
-                <label htmlFor="message" className="block text-sm font-accent font-semibold mb-2">
-                  Message <span className="text-red-500">*</span>
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <label htmlFor="message" className="font-accent text-sm font-semibold">
+                    Message <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {messageLength}/{CONTACT_LIMITS.messageMax}
+                  </span>
+                </div>
                 <textarea
                   {...register('message')}
                   id="message"
@@ -410,10 +472,10 @@ export const ContactSection: React.FC = () => {
                   placeholder="Your message here..."
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? 'message-error' : undefined}
-                  className="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:border-primary-600 focus:outline-none smooth-transition resize-none"
+                  className="w-full resize-none rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-gray-900 smooth-transition focus:border-primary-600 focus:outline-none dark:border-gray-600 dark:bg-slate-800 dark:text-white"
                 />
                 {errors.message && (
-                  <p id="message-error" className="text-red-500 text-sm mt-1">
+                  <p id="message-error" className="mt-1 text-sm text-red-500">
                     {errors.message.message}
                   </p>
                 )}
@@ -425,7 +487,7 @@ export const ContactSection: React.FC = () => {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   role="status"
-                  className="p-4 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-sm font-accent"
+                  className="rounded-lg bg-green-100 p-4 font-accent text-sm text-green-700 dark:bg-green-900/30 dark:text-green-400"
                 >
                   Success: Your message has been sent. Thank you for reaching out.
                 </motion.div>
@@ -436,7 +498,7 @@ export const ContactSection: React.FC = () => {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   role="alert"
-                  className="p-4 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-sm font-accent"
+                  className="rounded-lg bg-red-100 p-4 font-accent text-sm text-red-700 dark:bg-red-900/30 dark:text-red-400"
                 >
                   Error: {errorMessage || 'Failed to send message. Please try again.'}
                 </motion.div>

@@ -1,6 +1,6 @@
 /**
- * useContent — fetches portfolio content from Firestore.
- * Returns loading state and the data, falling back to static data on error.
+ * useContent — fetches portfolio content from Firestore with sessionStorage caching.
+ * Returns loading state and the data, falling back to static data when offline or unconfigured.
  */
 import { useState, useEffect } from 'react';
 import type {
@@ -14,6 +14,7 @@ import type {
   ResumeSummary,
 } from '../types';
 import type { AboutContent } from '../services/content';
+import { isFirebaseConfigured } from '../services/firebaseConfig';
 import {
   getAbout,
   getSkills,
@@ -62,10 +63,83 @@ const STATIC_DEFAULTS: PortfolioContent = {
   summary,
 };
 
-let sharedContentRequest: Promise<PortfolioContent> | null = null;
+const CONTENT_CACHE_KEY = 'portfolio_content_cache_v1';
+const CONTENT_CACHE_TTL_MS = 5 * 60 * 1000;
 
-function loadPortfolioContent(): Promise<PortfolioContent> {
-  if (!sharedContentRequest) {
+let sharedContentRequest: Promise<PortfolioContent> | null = null;
+const contentListeners = new Set<(content: PortfolioContent) => void>();
+
+interface CachedPayload {
+  timestamp: number;
+  content: PortfolioContent;
+}
+
+function reviveDates(content: PortfolioContent): PortfolioContent {
+  return {
+    ...content,
+    experiences: content.experiences.map((exp) => ({
+      ...exp,
+      startDate: new Date(exp.startDate),
+      endDate: exp.endDate ? new Date(exp.endDate) : null,
+    })),
+    education: content.education.map((edu) => ({
+      ...edu,
+      startDate: new Date(edu.startDate),
+      endDate: new Date(edu.endDate),
+    })),
+  };
+}
+
+function readCachedContent(): PortfolioContent | null {
+  try {
+    const raw = window.sessionStorage.getItem(CONTENT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedPayload;
+    if (!parsed || typeof parsed.timestamp !== 'number' || !parsed.content) return null;
+    if (Date.now() - parsed.timestamp > CONTENT_CACHE_TTL_MS) {
+      window.sessionStorage.removeItem(CONTENT_CACHE_KEY);
+      return null;
+    }
+    return reviveDates(parsed.content);
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedContent(content: PortfolioContent): void {
+  try {
+    const payload: CachedPayload = { timestamp: Date.now(), content };
+    window.sessionStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Cache is optional; ignore quota or privacy-mode storage errors.
+  }
+}
+
+export function invalidateContentCache(): void {
+  sharedContentRequest = null;
+  try {
+    window.sessionStorage.removeItem(CONTENT_CACHE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  void loadPortfolioContent(true).then((fresh) => {
+    contentListeners.forEach((listener) => listener(fresh));
+  });
+}
+
+function loadPortfolioContent(bypassCache = false): Promise<PortfolioContent> {
+  if (!isFirebaseConfigured()) {
+    return Promise.resolve(STATIC_DEFAULTS);
+  }
+
+  if (!bypassCache) {
+    const cached = readCachedContent();
+    if (cached) {
+      return Promise.resolve(cached);
+    }
+  }
+
+  if (!sharedContentRequest || bypassCache) {
     sharedContentRequest = Promise.all([
       getAbout(),
       getSkills(),
@@ -90,18 +164,22 @@ function loadPortfolioContent(): Promise<PortfolioContent> {
           fetchedContact,
           fetchedSocialLinks,
           fetchedSummary,
-        ]) => ({
-          about,
-          skills: fetchedSkills,
-          skillCategories: fetchedSkillCategories,
-          projects: fetchedProjects,
-          experiences: fetchedExperiences,
-          education: fetchedEducation,
-          achievements: fetchedAchievements,
-          contactInfo: fetchedContact,
-          socialLinks: fetchedSocialLinks,
-          summary: fetchedSummary,
-        })
+        ]) => {
+          const loaded: PortfolioContent = {
+            about,
+            skills: fetchedSkills,
+            skillCategories: fetchedSkillCategories,
+            projects: fetchedProjects,
+            experiences: fetchedExperiences,
+            education: fetchedEducation,
+            achievements: fetchedAchievements,
+            contactInfo: fetchedContact,
+            socialLinks: fetchedSocialLinks,
+            summary: fetchedSummary,
+          };
+          writeCachedContent(loaded);
+          return loaded;
+        }
       )
       .catch((error: unknown) => {
         sharedContentRequest = null;
@@ -112,33 +190,46 @@ function loadPortfolioContent(): Promise<PortfolioContent> {
 }
 
 export function useContent() {
-  const [content, setContent] = useState<PortfolioContent>(STATIC_DEFAULTS);
-  const [isLoading, setIsLoading] = useState(true);
+  const [content, setContent] = useState<PortfolioContent>(() =>
+    isFirebaseConfigured() ? (readCachedContent() ?? STATIC_DEFAULTS) : STATIC_DEFAULTS
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(() => isFirebaseConfigured());
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const handleUpdate = (updated: PortfolioContent) => {
+      setContent(updated);
+    };
+    contentListeners.add(handleUpdate);
+
+    if (!isFirebaseConfigured()) {
+      return () => {
+        contentListeners.delete(handleUpdate);
+      };
+    }
+
     let cancelled = false;
 
     async function load() {
       try {
         const loadedContent = await loadPortfolioContent();
-
         if (!cancelled) {
           setContent(loadedContent);
         }
       } catch (err) {
         if (!cancelled) {
           setError('Failed to load content from Firestore — showing cached data.');
-          console.error('useContent error:', err);
+          if (import.meta.env.DEV) console.error('useContent error:', err);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     }
 
-    load();
+    void load();
     return () => {
       cancelled = true;
+      contentListeners.delete(handleUpdate);
     };
   }, []);
 

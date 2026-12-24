@@ -3,30 +3,14 @@
  * Uses environment variables for configuration
  * Includes security measures: input sanitization, local rate limiting, spam detection
  */
-import type { FirebaseOptions } from 'firebase/app';
 import type { Database } from 'firebase/database';
 import type { ContactFormData } from '@types';
-import { getOptionalEnvValue } from '@/utils/env';
+import { getFirebaseConfig, isFirebaseConfigured } from './firebaseConfig';
 
 // Firebase configuration from environment variables
-const firebaseConfig: FirebaseOptions = {
-  apiKey: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_API_KEY),
-  authDomain: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
-  databaseURL: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_DATABASE_URL),
-  projectId: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_PROJECT_ID),
-  storageBucket: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
-  messagingSenderId: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
-  appId: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_APP_ID),
-  measurementId: getOptionalEnvValue(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID),
-};
+const firebaseConfig = getFirebaseConfig();
 
-export const isFirebaseEnabled = Boolean(
-  firebaseConfig.apiKey &&
-  firebaseConfig.authDomain &&
-  firebaseConfig.databaseURL &&
-  firebaseConfig.projectId &&
-  firebaseConfig.appId
-);
+export const isFirebaseEnabled = isFirebaseConfigured(firebaseConfig);
 
 let databasePromise: Promise<Database> | null = null;
 
