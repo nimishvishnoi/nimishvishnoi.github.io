@@ -7,18 +7,7 @@
  * Each document:
  *   { eventType, timestamp, data, userAgent, url }
  */
-import {
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  limit,
-  getDocs,
-  serverTimestamp,
-  Timestamp,
-} from 'firebase/firestore';
 import { isFirebaseConfigured } from './firebaseConfig';
-import { getDb } from './firebase.firestore';
 
 interface AnalyticsEvent {
   eventType: string;
@@ -77,6 +66,10 @@ const analytics = {
     }
 
     try {
+      const [{ collection, addDoc, serverTimestamp }, { getDb }] = await Promise.all([
+        import('firebase/firestore'),
+        import('./firebase.firestore'),
+      ]);
       const db = getDb();
 
       // analytics/<eventType>/events/<auto-id>
@@ -170,6 +163,8 @@ const analytics = {
 
   async getAnalyticsData(eventType: string, limitCount: number = 100): Promise<AnalyticsEvent[]> {
     try {
+      const [{ collection, query, orderBy, limit, getDocs, Timestamp }, { getDb }] =
+        await Promise.all([import('firebase/firestore'), import('./firebase.firestore')]);
       const db = getDb();
       const eventsCol = collection(db, 'analytics', eventType, 'events');
       const q = query(eventsCol, orderBy('timestamp', 'desc'), limit(limitCount));
