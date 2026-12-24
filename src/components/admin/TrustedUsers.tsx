@@ -79,7 +79,9 @@ export function TrustedUsers() {
   };
 
   const removeUser = async (userId: string) => {
-    const confirmed = window.confirm('Remove this trusted user? This cannot be undone.');
+    const confirmed = window.confirm(
+      'Remove this trusted user from Firestore? Also remove the UID from the GitHub Actions FIREBASE_ADMIN_UIDS secret and rerun the Deploy React App workflow to revoke Realtime Database message access.'
+    );
     if (!confirmed) return;
 
     setSaving(true);
@@ -102,6 +104,12 @@ export function TrustedUsers() {
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           Add or remove trusted admin users by their Firebase Auth UID. UID-based records match the
           Firestore security rules and avoid granting access based only on an editable email value.
+        </p>
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          Admin changes also need to be reflected in the GitHub Actions environment secret{' '}
+          <code>FIREBASE_ADMIN_UIDS</code>. Update that allowlist and rerun the Deploy React App
+          workflow to grant or revoke access to contact messages. This panel cannot update Firebase
+          Auth custom claims directly.
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -200,7 +208,7 @@ export function TrustedUsers() {
                   </button>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-3 text-xs text-gray-500 dark:text-gray-400">
-                  <div>UID: {user.uid || 'Not provided'}</div>
+                  <div>UID: {user.uid || user.id}</div>
                   <div>Admin: {user.isAdmin ? 'Yes' : 'No'}</div>
                   <div>
                     Added: {user.addedAt ? new Date(user.addedAt).toLocaleString() : 'Unknown'}
