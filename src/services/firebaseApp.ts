@@ -1,7 +1,7 @@
 import { getApps, getApp, initializeApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getFirebaseConfig, isFirebaseConfigured } from './firebaseConfig';
-import { getRecaptchaSiteKey } from './recaptcha';
+import { getOptionalEnvValue } from '@/utils/env';
 
 let appCheckInitialized = false;
 
@@ -12,11 +12,13 @@ export function getFirebaseApp() {
   }
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const recaptchaSiteKey = getRecaptchaSiteKey();
+  const recaptchaEnterpriseSiteKey = getOptionalEnvValue(
+    import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY
+  );
 
-  if (recaptchaSiteKey && !appCheckInitialized) {
+  if (recaptchaEnterpriseSiteKey && !appCheckInitialized) {
     initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+      provider: new ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey),
       isTokenAutoRefreshEnabled: true,
     });
     appCheckInitialized = true;

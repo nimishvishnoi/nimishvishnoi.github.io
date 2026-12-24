@@ -18,7 +18,6 @@ interface Message {
   subject: string;
   message: string;
   submittedAt: string;
-  recaptchaStatus?: string;
 }
 
 function formatDate(iso: string): string {

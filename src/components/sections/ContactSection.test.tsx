@@ -26,12 +26,6 @@ vi.mock('@services/firebase', () => ({
   recordContactFormSubmission: vi.fn(),
 }));
 
-vi.mock('@services/recaptcha', () => ({
-  isRecaptchaEnabled: () => false,
-  loadRecaptchaScript: vi.fn().mockResolvedValue(false),
-  executeRecaptcha: vi.fn().mockResolvedValue(''),
-}));
-
 vi.mock('@services/analytics', () => ({
   default: { logFormSubmission: vi.fn().mockResolvedValue(undefined) },
 }));

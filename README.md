@@ -48,10 +48,13 @@ Portfolio content is maintained in `src/data/`.
 - Firebase config is read from `VITE_FIREBASE_*` variables.
 - Placeholder values from `.env.example` are treated as disabled config.
 - Submissions are validated in the browser and again by `database.rules.json`.
-- reCAPTCHA v3 is optional through `VITE_RECAPTCHA_SITE_KEY`; tokens are not stored.
-- Firebase App Check uses that reCAPTCHA v3 key for Firebase requests when it is configured.
-- Register the web app in Firebase App Check with the matching reCAPTCHA secret, then monitor
-  metrics before enforcing App Check for Realtime Database and Cloud Firestore.
+- Firebase App Check uses the reCAPTCHA Enterprise provider configured by the public
+  `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` variable. The site key is not a secret.
+- Register the web app in Firebase App Check, deploy the matching site key, and confirm valid
+  requests appear in App Check metrics before enforcing App Check for Realtime Database and
+  Cloud Firestore.
+- Contact form spam controls include client-side validation, a honeypot, local rate limiting, and
+  Firebase App Check. Do not treat client-provided metadata as proof of reCAPTCHA verification.
 - The frontend keeps only local rate-limit timestamps and does not send a device fingerprint.
 
 ## Deployment
@@ -71,7 +74,7 @@ Portfolio content is maintained in `src/data/`.
   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
   - `VITE_FIREBASE_APP_ID`
   - `VITE_FIREBASE_MEASUREMENT_ID`
-  - `VITE_RECAPTCHA_SITE_KEY` (optional)
+  - `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` (public App Check site key)
   - `FIREBASE_ADMIN_UIDS` — comma-separated Firebase Auth UIDs that should receive
     the `admin: true` custom claim
 - Optional GitHub Actions environment variable `VITE_GOOGLE_SITE_VERIFICATION` — the token

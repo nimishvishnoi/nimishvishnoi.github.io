@@ -136,12 +136,9 @@ const writeSubmissionTimestamps = (timestamps: number[]): void => {
 };
 
 /**
- * Submit contact form with client-side validation and secure Realtime Database write
+ * Submit contact form with client-side validation and a Realtime Database write
  */
-export const submitContactForm = async (
-  formData: ContactFormData,
-  recaptchaToken?: string
-): Promise<void> => {
+export const submitContactForm = async (formData: ContactFormData): Promise<void> => {
   // Spam detection
   if (detectSpam(formData)) {
     throw new Error('Your message was flagged as spam. Please review your content and try again.');
@@ -173,8 +170,6 @@ export const submitContactForm = async (
       createdAt: serverTimestamp(),
       submittedAt: new Date().toISOString(),
       origin: window.location.origin.substring(0, 120),
-      validationMethod: recaptchaToken ? 'client-validation+recaptcha' : 'client-validation',
-      recaptchaStatus: recaptchaToken ? 'token-generated' : 'not-configured',
     };
 
     await set(newMessageRef, messageData);
