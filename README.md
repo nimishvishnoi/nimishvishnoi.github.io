@@ -14,7 +14,10 @@ Personal portfolio built with React, TypeScript, Vite, Tailwind CSS, and Firebas
 
 ## Scripts
 
-Use Node.js 26 LTS (`.nvmrc`) and Yarn Classic 1.22.22. Run `yarn install --frozen-lockfile` at the repository root and `npm ci` in `worker/`. Both projects are validated on pull requests.
+Use Node.js 26 LTS (`.nvmrc`) and Yarn 4.19.0 via Corepack. Install Corepack with
+`npm install --global corepack@0.37.0`, run `corepack enable`, then use
+`yarn install --immutable` at the repository root and `npm ci` in `worker/`. Both projects are
+validated on pull requests.
 
 ```bash
 yarn dev
@@ -120,7 +123,7 @@ The deployed endpoint is
 From the `worker/` directory:
 
 ```bash
-npm install
+npm ci
 npm run typecheck
 npm run dev
 npm run deploy
