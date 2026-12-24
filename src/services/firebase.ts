@@ -6,7 +6,6 @@
 import type { Database } from 'firebase/database';
 import type { ContactFormData } from '@types';
 import { getFirebaseConfig, isFirebaseConfigured } from './firebaseConfig';
-import { getFirebaseApp } from './firebaseApp';
 
 // Firebase configuration from environment variables
 const firebaseConfig = getFirebaseConfig();
@@ -23,11 +22,10 @@ const getConfiguredDatabase = async (): Promise<Database> => {
   }
 
   if (!databasePromise) {
-    databasePromise = import('firebase/database')
-      .then((databaseModule) => {
-        const app = getFirebaseApp();
-        return databaseModule.getDatabase(app);
-      })
+    databasePromise = Promise.all([import('firebase/database'), import('./firebaseApp')])
+      .then(([databaseModule, firebaseAppModule]) =>
+        databaseModule.getDatabase(firebaseAppModule.getFirebaseApp())
+      )
       .catch((error: unknown) => {
         databasePromise = null;
         throw error;
