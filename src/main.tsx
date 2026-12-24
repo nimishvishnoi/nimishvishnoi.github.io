@@ -9,6 +9,13 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/locales/i18n';
 import './styles/globals.css';
 
+const googleFonts = document.getElementById('google-fonts');
+if (googleFonts instanceof HTMLLinkElement) {
+  requestAnimationFrame(() => {
+    googleFonts.media = 'all';
+  });
+}
+
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
