@@ -7,7 +7,8 @@ import { SectionTitle, Card, Badge } from '@components/ui';
 import { useContent } from '@hooks/useContent';
 import { resumeFileUrl } from '@/constants/site';
 import { downloadGeneratedResume } from '@/utils/resume';
-import { formatDate, formatDateRange } from '@/utils';
+import { formatDateRange } from '@/utils';
+import { formatEducationPeriod } from '@/utils/educationDates';
 import { groupExperiencesByEmployer } from '@/utils/groupExperiences';
 import { ProfileDetails } from './ProfileDetails';
 
@@ -63,7 +64,7 @@ export const ResumeSection: React.FC = () => {
                   {edu.institution} • {edu.location}
                 </p>
                 <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  {edu.periodLabel ?? `${formatDate(edu.startDate)} - ${formatDate(edu.endDate)}`}
+                  {formatEducationPeriod(edu)}
                 </p>
               </Card>
             ))}

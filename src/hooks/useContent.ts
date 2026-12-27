@@ -3,6 +3,7 @@
  * Returns loading state and the data, falling back to static data when offline or unconfigured.
  */
 import { useState, useEffect } from 'react';
+import { parseEducationDate } from '@/utils/educationDates';
 import type {
   Skill,
   Project,
@@ -72,8 +73,8 @@ function reviveDates(content: PortfolioContent): PortfolioContent {
     })),
     education: content.education.map((edu) => ({
       ...edu,
-      startDate: new Date(edu.startDate),
-      endDate: new Date(edu.endDate),
+      startDate: parseEducationDate(edu.startDate),
+      endDate: parseEducationDate(edu.endDate),
     })),
   };
 }

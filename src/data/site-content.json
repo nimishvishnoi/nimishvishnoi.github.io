@@ -312,6 +312,16 @@
   ],
   "education": [
     {
+      "id": "edu-mba",
+      "degree": "Master of Business Administration (MBA)",
+      "institution": "Manipal University Jaipur",
+      "location": "Online · Jaipur, Rajasthan, India",
+      "field": "Business Administration",
+      "startDate": null,
+      "endDate": null,
+      "periodLabel": "In progress"
+    },
+    {
       "id": "edu-1",
       "degree": "Bachelor of Technology",
       "institution": "Hindustan College of Science & Technology",

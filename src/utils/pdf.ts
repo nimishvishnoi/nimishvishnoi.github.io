@@ -9,6 +9,7 @@ import type {
   ResumeSummary,
 } from '@types';
 import { formatDateRange } from '@/utils';
+import { formatEducationPeriod } from '@/utils/educationDates';
 import { groupExperiencesByEmployer } from '@/utils/groupExperiences';
 
 const PAGE_WIDTH = 595;
@@ -86,11 +87,7 @@ export const createResumePdfDocument = (
     y += LINE_HEIGHT;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    doc.text(
-      `${item.field} • ${item.periodLabel ?? `${item.startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} - ${item.endDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`}`,
-      MARGIN,
-      y
-    );
+    doc.text(`${item.field} • ${formatEducationPeriod(item)}`, MARGIN, y);
     y += LINE_HEIGHT * 1.6;
   });
 

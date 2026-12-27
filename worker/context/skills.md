@@ -16,7 +16,7 @@ SQL Server, PostgreSQL, and MongoDB.
 ## Tools and delivery
 
 AWS, Azure Pipelines, TeamCity, Git, software testing, and site reliability
-engineering.
+engineering. Reliability and observability tools include Splunk, New Relic, and PagerDuty.
 
 ## Proficiency listed in the portfolio
 

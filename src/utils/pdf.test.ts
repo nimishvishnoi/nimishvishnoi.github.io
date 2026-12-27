@@ -51,6 +51,29 @@ describe('generateResumePdf', () => {
     expect(pdfMock.save).toHaveBeenCalledWith('Nimish_Vishnoi_Resume.pdf');
   });
 
+  it('includes the confirmed MBA on a cold or offline static resume without invented dates', () => {
+    const mba = resumePayload.education.find((item) => item.degree.includes('MBA'));
+    expect(mba?.startDate).toBeNull();
+    expect(mba?.endDate).toBeNull();
+    generateResumePdf(
+      resumePayload.summary,
+      resumePayload.education,
+      resumePayload.experiences,
+      resumePayload.skills,
+      resumePayload.projects,
+      resumePayload.contactInfo,
+      resumePayload.achievements
+    );
+    const text = pdfMock.text.mock.calls
+      .map(([value]) => value)
+      .flat()
+      .join(' ');
+    expect(text).toContain('Master of Business Administration (MBA)');
+    expect(text).toContain('Manipal University Jaipur');
+    expect(text).toContain('Business Administration • In progress');
+    expect(text).not.toContain('Invalid Date');
+  });
+
   it('starts a project on a fresh page when the full entry would run past the page', () => {
     const projects = [
       {

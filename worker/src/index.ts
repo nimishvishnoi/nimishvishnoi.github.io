@@ -155,6 +155,10 @@ function splitContext(): string[] {
 
 function retrieveContext(query: string, category: QuestionCategory, limit = 3): string | null {
   if (category === 'contact') return contactContext.trim();
+  if (category === 'skills') return skillsContext.trim();
+  if (category === 'education') {
+    return splitContext().find((section) => section.startsWith('## Education')) ?? null;
+  }
 
   const rawTerms = query
     .toLowerCase()
@@ -169,17 +173,10 @@ function retrieveContext(query: string, category: QuestionCategory, limit = 3): 
 
   const categorySections = splitContext().filter((section) => {
     const heading = section.split('\n', 1)[0].toLowerCase();
-    if (category === 'skills') {
-      return (
-        heading.includes('technical skills') ||
-        /^(## (backend|frontend|data|cloud and delivery))/u.test(heading)
-      );
-    }
     if (category === 'experience') {
       return heading.includes('overview') || heading === '## experience';
     }
     if (category === 'projects') return heading.includes('selected projects');
-    if (category === 'education') return heading.includes('education');
     if (category === 'achievements') return heading.includes('achievements');
     return false;
   });
@@ -250,10 +247,15 @@ function classifyQuestion(query: string): QuestionCategory {
   ) {
     return 'out_of_scope';
   }
+  if (/\b(?:mba|master of business administration)\b/u.test(normalizedQuery)) return 'education';
   if (/\b(?:project|projects|built|developed|application|website)\b/u.test(normalizedQuery)) {
     return 'projects';
   }
-  if (/\b(?:skill|skills|technology|technologies|tech|expertise)\b/u.test(normalizedQuery)) {
+  if (
+    /\b(?:skill|skills|technology|technologies|tech|expertise|cloud|aws|azure|ci\/cd|pipelines?|teamcity|sre|site reliability|devops|observability|splunk|new relic|pagerduty|tools?)\b/u.test(
+      normalizedQuery
+    )
+  ) {
     return 'skills';
   }
   if (/\b(?:experience|career|employment|job|role|work|title|based)\b/u.test(normalizedQuery)) {
