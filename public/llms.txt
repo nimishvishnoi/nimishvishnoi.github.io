@@ -50,6 +50,7 @@ I guide technical decisions and code reviews, and work with AWS, Azure Pipelines
 
 ## Education
 
+- **Master of Business Administration (MBA)** in Business Administration, Manipal University Jaipur (In progress)
 - **Bachelor of Technology** in Computer Science & Engineering, Hindustan College of Science & Technology (2014 - 2018)
 - **Intermediate** in Physics, Chemistry, Maths, Morning Star (2012 - 2014)
 - **High School** in High School, Hind Angles Public School (2010 - 2012)

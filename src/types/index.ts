@@ -34,8 +34,8 @@ export interface Education {
   institution: string;
   location: string;
   field: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: Date | null;
+  endDate: Date | null;
   periodLabel?: string;
 }
 

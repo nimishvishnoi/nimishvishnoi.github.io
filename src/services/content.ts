@@ -39,6 +39,7 @@ import { aboutContent as staticAbout } from '../data/about';
 import { skills as staticSkills, skillCategories as staticSkillCategories } from '../data/skills';
 import { projects as staticProjects } from '../data/projects';
 import { experiences as staticExperiences } from '../data/experience';
+import { compareEducation, parseEducationDate } from '@/utils/educationDates';
 import { education as staticEducation, summary as staticSummary } from '../data/education';
 import { achievements as staticAchievements } from '../data/achievements';
 import { contactInfo as staticContact, socialLinks as staticSocialLinks } from '../data/contact';
@@ -189,11 +190,11 @@ export async function getEducation(): Promise<Education[]> {
           const data = d.data();
           return {
             ...data,
-            startDate: toDate(data.startDate),
-            endDate: toDate(data.endDate),
+            startDate: parseEducationDate(data.startDate),
+            endDate: parseEducationDate(data.endDate),
           } as Education;
         })
-        .sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+        .sort(compareEducation);
     }
   } catch {
     /* fall through */
@@ -201,11 +202,18 @@ export async function getEducation(): Promise<Education[]> {
   if (siteContent.education?.length) {
     return (
       siteContent.education as Array<
-        Omit<Education, 'startDate' | 'endDate'> & { startDate: string; endDate: string }
+        Omit<Education, 'startDate' | 'endDate'> & {
+          startDate: string | null;
+          endDate: string | null;
+        }
       >
     )
-      .map((e) => ({ ...e, startDate: toDate(e.startDate), endDate: toDate(e.endDate) }))
-      .sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+      .map((e) => ({
+        ...e,
+        startDate: parseEducationDate(e.startDate),
+        endDate: parseEducationDate(e.endDate),
+      }))
+      .sort(compareEducation);
   }
   return staticEducation;
 }

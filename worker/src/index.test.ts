@@ -257,6 +257,32 @@ describe('portfolio assistant Worker', () => {
     expect(payload.answer).not.toContain('## Experience');
   });
 
+  it('includes verified cloud, CI/CD and SRE tools for targeted questions', async () => {
+    const result = await worker.fetch(
+      request(
+        JSON.stringify({ query: 'Which cloud, CI/CD and site reliability tools has Nimish used?' }),
+        undefined,
+        'tools-new'
+      ),
+      env
+    );
+    const payload = (await result.json()) as { answer: string; category: string };
+    expect(payload.category).toBe('skills');
+    for (const tool of ['AWS', 'Azure Pipelines', 'TeamCity', 'Splunk', 'New Relic', 'PagerDuty'])
+      expect(payload.answer).toContain(tool);
+  });
+
+  it('grounds MBA status without inventing dates', async () => {
+    const result = await worker.fetch(
+      request(JSON.stringify({ query: 'Has Nimish completed his MBA?' }), undefined, 'mba-new'),
+      env
+    );
+    const payload = (await result.json()) as { answer: string; category: string };
+    expect(payload.category).toBe('education');
+    expect(payload.answer).toContain('Manipal University Jaipur');
+    expect(payload.answer).toContain('in progress');
+  });
+
   it('retrieves project context for project questions', async () => {
     const response = await worker.fetch(
       request(
