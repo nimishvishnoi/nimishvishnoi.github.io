@@ -63,5 +63,33 @@ describe('SEO Utilities', () => {
     expect(script).toBeTruthy();
     const data = JSON.parse(script?.textContent || '{}');
     expect(data['@context']).toBe('https://schema.org');
+    expect(data['@type']).toBe('ProfilePage');
+    expect(data.mainEntity).toEqual({ '@type': 'Person', name: seoDefaults.author });
+    expect(data.datePublished).toBe('2024-01-01');
+  });
+
+  it('preserves existing public profile data and dates instead of replacing the Person', () => {
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      url: 'https://example.com/profile',
+      mainEntity: {
+        '@type': 'Person',
+        name: seoDefaults.author,
+        sameAs: ['https://example.com/user'],
+        jobTitle: 'Engineer',
+      },
+    });
+    document.head.appendChild(script);
+    updateSEOMetadata({ ...seoDefaults, modifiedDate: '2026-12-30' });
+    const data = JSON.parse(script.textContent || '{}');
+    expect(data['@type']).toBe('ProfilePage');
+    expect(data.url).toBe('https://example.com/profile');
+    expect(data.mainEntity.sameAs).toEqual(['https://example.com/user']);
+    expect(data.mainEntity.jobTitle).toBe('Engineer');
+    expect(data.dateModified).toBe('2026-12-30');
+    expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBe(1);
   });
 });
