@@ -7,7 +7,7 @@ const legacy = {
   description:
     'Earned runner-up recognition in SIH 2017, including recognition from the ISRO Chairman.',
   organization: 'Smart India Hackathon organized by the Government of India',
-  year: 2017,
+  year: '2017',
 };
 
 describe('documented legacy achievement correction', () => {
