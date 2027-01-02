@@ -20,6 +20,9 @@
   "overrides": {
     "cloudflare": {
       "formdata-node": "6.0.3"
+    },
+    "miniflare": {
+      "ws": "8.23.4"
     }
   }
 }
