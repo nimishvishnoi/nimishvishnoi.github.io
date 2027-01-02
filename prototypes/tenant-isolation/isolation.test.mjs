@@ -23,6 +23,14 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
+import {
+  saveDraft,
+  previewDraft,
+  publishDraft,
+  readPublished,
+  unpublishDraft,
+} from './workspace.mjs';
+
 const projectId = 'demo-portfolio-isolation';
 // Never run against any real project or a remote emulator.
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8089') {
@@ -44,9 +52,14 @@ const publicFields = (owner) => ({
 const draftData = (owner) => ({
   ...publicFields(owner),
   privateNotes: 'Synthetic private notes',
+  revision: 1,
   updatedAt: serverTimestamp(),
 });
-const publicData = (owner) => ({ ...publicFields(owner), publishedAt: serverTimestamp() });
+const publicData = (owner) => ({
+  ...publicFields(owner),
+  revision: 1,
+  publishedAt: serverTimestamp(),
+});
 const createDrafts = () =>
   Promise.all([
     assertSucceeds(setDoc(draft(alice, 'alice'), draftData('alice'))),
@@ -118,7 +131,11 @@ describe('isolated tenant prototype', { concurrency: false }, () => {
       'Synthetic private notes'
     );
     await assertSucceeds(
-      updateDoc(draft(bob, 'bob'), { summary: 'Bob only', updatedAt: serverTimestamp() })
+      updateDoc(draft(bob, 'bob'), {
+        summary: 'Bob only',
+        revision: 2,
+        updatedAt: serverTimestamp(),
+      })
     );
     assert.equal(
       (await assertSucceeds(getDocFromServer(draft(bob, 'bob')))).data().summary,
@@ -177,19 +194,28 @@ describe('isolated tenant prototype', { concurrency: false }, () => {
       'name',
       'ownerUid',
       'publishedAt',
+      'revision',
       'summary',
     ]);
     assert.equal(visible.summary, 'Public example');
     await assertFails(getDocsFromServer(collection(guest, 'publishedProfiles')));
     await assertSucceeds(
-      updateDoc(draft(alice, 'alice'), { summary: 'Draft revision', updatedAt: serverTimestamp() })
+      updateDoc(draft(alice, 'alice'), {
+        summary: 'Draft revision',
+        revision: 2,
+        updatedAt: serverTimestamp(),
+      })
     );
     assert.equal(
       (await assertSucceeds(getDocFromServer(snapshot(guest, 'alice')))).data().summary,
       'Public example'
     );
     await assertSucceeds(
-      setDoc(snapshot(alice, 'alice'), { ...publicData('alice'), summary: 'Draft revision' })
+      setDoc(snapshot(alice, 'alice'), {
+        ...publicData('alice'),
+        revision: 2,
+        summary: 'Draft revision',
+      })
     );
     assert.equal(
       (await assertSucceeds(getDocFromServer(snapshot(guest, 'alice')))).data().summary,
@@ -217,6 +243,37 @@ describe('isolated tenant prototype', { concurrency: false }, () => {
     await assertFails(
       updateDoc(snapshot(bob, 'alice'), { headline: 'Forged', publishedAt: serverTimestamp() })
     );
+  });
+  test('workspace flow onboards, previews, publishes and unpublishes independent owners', async () => {
+    const input = {
+      name: 'Synthetic Alice',
+      headline: 'Engineer',
+      summary: 'Public example',
+      privateNotes: 'Private notes',
+    };
+    await saveDraft(alice, 'alice', 0, input);
+    await saveDraft(bob, 'bob', 0, { ...input, name: 'Synthetic Bob' });
+    await assert.rejects(previewDraft(bob, 'alice'));
+    assert.equal(await readPublished(guest, 'alice'), null);
+    const approved = await previewDraft(alice, 'alice');
+    assert.equal(Object.hasOwn(approved, 'privateNotes'), false);
+    await publishDraft(alice, 'alice', approved);
+    assert.deepEqual(await readPublished(guest, 'alice'), approved);
+    await saveDraft(alice, 'alice', 1, { ...input, privateNotes: 'Changed notes' });
+    await assert.rejects(saveDraft(alice, 'alice', 1, input), /Stale draft revision/);
+    await assert.rejects(publishDraft(alice, 'alice', approved), /Review the current draft/);
+    await assertFails(
+      setDoc(snapshot(alice, 'alice'), { ...approved, publishedAt: serverTimestamp() })
+    );
+    const updated = await previewDraft(alice, 'alice');
+    await publishDraft(alice, 'alice', updated);
+    await publishDraft(bob, 'bob', await previewDraft(bob, 'bob'));
+    await assert.rejects(unpublishDraft(alice, 'alice', 1), /Public revision changed/);
+    await assert.rejects(unpublishDraft(bob, 'alice', 2));
+    await unpublishDraft(alice, 'alice', 2);
+    assert.equal(await readPublished(guest, 'alice'), null);
+    assert.equal((await readPublished(guest, 'bob')).name, 'Synthetic Bob');
+    assert.deepEqual(await previewDraft(alice, 'alice'), updated);
   });
   test('unpublish is owner-only and leaves the other owner independent; no orphan snapshots', async () => {
     await createDrafts();

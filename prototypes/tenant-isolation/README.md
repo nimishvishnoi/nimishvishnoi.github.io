@@ -18,10 +18,19 @@ The command starts Firestore on `127.0.0.1:8089`, runs tests with fixed syntheti
 
 The existing portfolio uses globally readable content (`portfolio`, `skills`, `projects`, `experience`, `education`, `achievements`, `socialLinks`) and existing admin-controlled writes. This is appropriate to the current personal site but does not isolate independent owners. No change is made to those collections, existing admin auth, public content, API, or production rules.
 
-- `workspaces/{owner}/drafts/profile`: singleton owner-private document with `ownerUid`, `name`, `headline`, `summary`, `privateNotes`, `updatedAt`.
-- `publishedProfiles/{owner}`: synthetic public projection containing only `ownerUid`, `name`, `headline`, `summary`, `publishedAt`. A direct lookup is permitted; listing is denied. Only the owner can write a projection matching their draft using strict allowed keys and server timestamps.
-- Saving a draft does not change a snapshot. Publication is an explicit separate write; republishing copies the new approved fields. Unpublishing deletes the snapshot but preserves the draft. A draft cannot be deleted while its snapshot remains; deletion of both can be atomic.
+- `workspaces/{owner}/drafts/profile`: singleton owner-private document with `ownerUid`, `name`, `headline`, `summary`, `privateNotes`, `revision`, `updatedAt`.
+- `publishedProfiles/{owner}`: synthetic public projection containing only `ownerUid`, `name`, `headline`, `summary`, `revision`, `publishedAt`. A direct lookup is permitted; listing is denied. Only the owner can write a projection matching their draft using strict allowed keys and server timestamps.
+- Saving a draft does not change a snapshot. Every draft mutation advances its revision exactly once. Stale draft writes and stale review approvals fail. Publication is an explicit separate write matching the draft revision; republishing copies the new approved fields. Unpublishing deletes the snapshot but preserves the draft. A draft cannot be deleted while its snapshot remains; deletion of both can be atomic.
 - All other paths and access are denied by default. Tests cover ownership boundaries, guest access, field/type/size validation on writes, role injection, snapshot projection, independent unpublication, and the current app's access pattern.
+
+## Local application service
+
+`workspace.mjs` implements first-save onboarding (revision 0), transactional private
+draft save, allowlisted preview, revision-matched publish, guest read and
+revision-checked unpublish. It refuses a non-demo project or emulator address.
+The integration test exercises these application calls with two synthetic owners.
+No production route or UI calls this module; real authentication and explicit
+review confirmation UI, opaque slugs and cache invalidation remain release gates.
 
 ## Limits before considering production
 

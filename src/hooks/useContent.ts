@@ -4,6 +4,7 @@
  */
 import { useState, useEffect } from 'react';
 import { parseEducationDate } from '@/utils/educationDates';
+import { correctLegacyAchievement } from '@/utils/achievementCorrection';
 import type {
   Skill,
   Project,
@@ -66,6 +67,7 @@ interface CachedPayload {
 function reviveDates(content: PortfolioContent): PortfolioContent {
   return {
     ...content,
+    achievements: content.achievements.map(correctLegacyAchievement),
     experiences: content.experiences.map((exp) => ({
       ...exp,
       startDate: new Date(exp.startDate),

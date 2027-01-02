@@ -40,6 +40,7 @@ import { skills as staticSkills, skillCategories as staticSkillCategories } from
 import { projects as staticProjects } from '../data/projects';
 import { experiences as staticExperiences } from '../data/experience';
 import { compareEducation, parseEducationDate } from '@/utils/educationDates';
+import { correctLegacyAchievement } from '@/utils/achievementCorrection';
 import { education as staticEducation, summary as staticSummary } from '../data/education';
 import { achievements as staticAchievements } from '../data/achievements';
 import { contactInfo as staticContact, socialLinks as staticSocialLinks } from '../data/contact';
@@ -223,7 +224,7 @@ export async function getEducation(): Promise<Education[]> {
 export async function getAchievements(): Promise<Achievement[]> {
   try {
     const snap = await getDocs(query(collection(getDb(), 'achievements'), orderBy('year', 'desc')));
-    if (!snap.empty) return snap.docs.map((d) => d.data() as Achievement);
+    if (!snap.empty) return snap.docs.map((d) => correctLegacyAchievement(d.data() as Achievement));
   } catch {
     /* fall through */
   }

@@ -51,8 +51,8 @@ SQL Server, JavaScript, jQuery, Firebase, AWS, Azure, and React.js.
 
 ## Achievements
 
-- Runner-up in Smart India Hackathon 2017, including recognition from the ISRO
-  Chairman.
+- Finalist in Smart India Hackathon 2017 with a team working on a mobile-application
+  security project for the Department of Space, ISRO.
 - Technical and Web Coordinator for the Gyan Jyoti college fest (Gyan Jyoti Fest) in 2017. Coordinated
   technical execution and built the fest website for registration, schedules,
   and public information.

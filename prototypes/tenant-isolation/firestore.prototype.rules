@@ -12,32 +12,37 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
     function validDraft(data, owner) {
-      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'updatedAt'])
-        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'updatedAt'])
+      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'revision', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'revision', 'updatedAt'])
         && data.ownerUid == owner
         && validText(data.name, 100) && data.name.size() > 0
         && validText(data.headline, 200)
         && validText(data.summary, 3000)
         && validText(data.privateNotes, 3000)
+        && data.revision is int && data.revision > 0
         && data.updatedAt == request.time;
     }
     function validSnapshot(data, owner) {
-      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'publishedAt'])
-        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'publishedAt'])
+      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'revision', 'publishedAt'])
+        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'revision', 'publishedAt'])
         && data.ownerUid == owner
         && validText(data.name, 100) && data.name.size() > 0
         && validText(data.headline, 200)
         && validText(data.summary, 3000)
+        && data.revision is int && data.revision > 0
         && data.publishedAt == request.time;
     }
     function matchesDraft(data, owner) {
       let draft = getAfter(/databases/$(database)/documents/workspaces/$(owner)/drafts/profile).data;
-      return draft.ownerUid == owner && data.name == draft.name
+      return draft.ownerUid == owner && data.revision == draft.revision && data.name == draft.name
         && data.headline == draft.headline && data.summary == draft.summary;
     }
     match /workspaces/{owner}/drafts/profile {
       allow get: if isOwner(owner);
-      allow create, update: if isOwner(owner) && validDraft(request.resource.data, owner);
+      allow create: if isOwner(owner) && validDraft(request.resource.data, owner)
+        && request.resource.data.revision == 1;
+      allow update: if isOwner(owner) && validDraft(request.resource.data, owner)
+        && request.resource.data.revision == resource.data.revision + 1;
       // Do not leave a published profile orphaned after deleting a draft.
       allow delete: if isOwner(owner)
         && !existsAfter(/databases/$(database)/documents/publishedProfiles/$(owner));
