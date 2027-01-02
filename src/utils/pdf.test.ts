@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resumePayload } from '@data/resume';
+import { skillCategories } from '@data/skills';
 
 const pdfMock = vi.hoisted(() => ({
   text: vi.fn(),
@@ -20,7 +21,10 @@ vi.mock('jspdf/dist/jspdf.es.min.js', () => ({
   },
 }));
 
+vi.mock('@services/analytics', () => ({ default: { logResumeDownload: vi.fn() } }));
+
 import { generateResumePdf } from './pdf';
+import { downloadGeneratedResume } from './resume';
 
 describe('generateResumePdf', () => {
   beforeEach(() => {
@@ -72,6 +76,35 @@ describe('generateResumePdf', () => {
     expect(text).toContain('Manipal University Jaipur');
     expect(text).toContain('Business Administration • In progress');
     expect(text).not.toContain('Invalid Date');
+  });
+
+  it('downloads the live content supplied by portfolio entry points instead of the static payload', async () => {
+    const liveContent = {
+      ...resumePayload,
+      skillCategories,
+      education: [
+        {
+          id: 'synthetic-live-mba',
+          degree: 'Master of Business Administration (MBA)',
+          institution: 'Synthetic Live University',
+          field: 'Business Administration',
+          location: 'Online',
+          startDate: null,
+          endDate: null,
+          periodLabel: 'In progress',
+        },
+      ],
+    };
+    await expect(downloadGeneratedResume(liveContent)).resolves.toBe('generated');
+    const text = pdfMock.text.mock.calls
+      .map(([value]) => value)
+      .flat()
+      .join(' ');
+    expect(text).toContain('Master of Business Administration (MBA)');
+    expect(text).toContain('Synthetic Live University');
+    expect(text).toContain('Business Administration • In progress');
+    expect(text).not.toContain('Manipal University Jaipur');
+    expect(pdfMock.save).toHaveBeenCalledWith('Nimish_Vishnoi_Resume.pdf');
   });
 
   it('starts a project on a fresh page when the full entry would run past the page', () => {

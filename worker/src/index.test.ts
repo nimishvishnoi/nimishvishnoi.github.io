@@ -272,6 +272,32 @@ describe('portfolio assistant Worker', () => {
       expect(payload.answer).toContain(tool);
   });
 
+  it('passes the complete verified infrastructure context to Workers AI', async () => {
+    const run = vi.fn().mockResolvedValue({ response: 'Grounded tools answer.' });
+    const response = await worker.fetch(
+      request(
+        JSON.stringify({ query: 'Which cloud, CI/CD and site reliability tools has Nimish used?' }),
+        undefined,
+        'tools-model-context'
+      ),
+      { ...env, AI: { run } }
+    );
+    const payload = (await response.json()) as { answer: string; category: string };
+    expect(response.status).toBe(200);
+    expect(payload).toEqual({ answer: 'Grounded tools answer.', category: 'skills' });
+    expect(run).toHaveBeenCalledOnce();
+    for (const tool of ['AWS', 'Azure Pipelines', 'TeamCity', 'Splunk', 'New Relic', 'PagerDuty']) {
+      expect(run).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          messages: expect.arrayContaining([
+            expect.objectContaining({ role: 'system', content: expect.stringContaining(tool) }),
+          ]),
+        })
+      );
+    }
+  });
+
   it('grounds MBA status without inventing dates', async () => {
     const result = await worker.fetch(
       request(JSON.stringify({ query: 'Has Nimish completed his MBA?' }), undefined, 'mba-new'),
