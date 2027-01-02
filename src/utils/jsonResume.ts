@@ -1,6 +1,7 @@
 // Maps only the public portfolio representation into the open JSON Resume format.
 // https://jsonresume.org/spec
 import type { PortfolioContent } from '@hooks/useContent';
+import { normalizeProfessionalProfile } from './professionalProfiles';
 
 export type PublicCareerContent = Pick<
   PortfolioContent,
@@ -23,30 +24,8 @@ function dateOnly(value: Date | null): string | undefined {
 // non-HTTPS links, unexpected hosts and paths; discard any tracking parameters.
 function professionalProfiles(links: PublicCareerContent['socialLinks']) {
   return links.flatMap(({ platform, url }) => {
-    try {
-      const endpoint = new URL(url);
-      if (
-        endpoint.protocol !== 'https:' ||
-        endpoint.username ||
-        endpoint.password ||
-        endpoint.port
-      ) {
-        return [];
-      }
-      const github = endpoint.hostname === 'github.com' && /^\/[\w-]+\/?$/.test(endpoint.pathname);
-      const linkedIn =
-        ['linkedin.com', 'www.linkedin.com'].includes(endpoint.hostname) &&
-        /^\/in\/[\w-]+\/?$/.test(endpoint.pathname);
-      if (platform === 'GitHub' && github) {
-        return [{ network: platform, url: endpoint.origin + endpoint.pathname }];
-      }
-      if (platform === 'LinkedIn' && linkedIn) {
-        return [{ network: platform, url: endpoint.origin + endpoint.pathname }];
-      }
-    } catch {
-      // Malformed links are not required to export the rest of the profile.
-    }
-    return [];
+    const profile = normalizeProfessionalProfile(platform, url);
+    return profile ? [profile] : [];
   });
 }
 
