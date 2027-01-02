@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // EMULATOR ONLY. This is not the existing single-owner site's ruleset.
+    // Each owner has one private draft at workspaces/{owner}/drafts/profile.
+    // Its explicitly approved public projection lives at publishedProfiles/{owner}.
+    // Owner IDs are path-bound; timestamps require server-generated values.
+    function isOwner(owner) {
+      return request.auth != null && request.auth.uid == owner;
+    }
+    function validText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+    function validDraft(data, owner) {
+      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'privateNotes', 'updatedAt'])
+        && data.ownerUid == owner
+        && validText(data.name, 100) && data.name.size() > 0
+        && validText(data.headline, 200)
+        && validText(data.summary, 3000)
+        && validText(data.privateNotes, 3000)
+        && data.updatedAt == request.time;
+    }
+    function validSnapshot(data, owner) {
+      return data.keys().hasAll(['ownerUid', 'name', 'headline', 'summary', 'publishedAt'])
+        && data.keys().hasOnly(['ownerUid', 'name', 'headline', 'summary', 'publishedAt'])
+        && data.ownerUid == owner
+        && validText(data.name, 100) && data.name.size() > 0
+        && validText(data.headline, 200)
+        && validText(data.summary, 3000)
+        && data.publishedAt == request.time;
+    }
+    function matchesDraft(data, owner) {
+      let draft = getAfter(/databases/$(database)/documents/workspaces/$(owner)/drafts/profile).data;
+      return draft.ownerUid == owner && data.name == draft.name
+        && data.headline == draft.headline && data.summary == draft.summary;
+    }
+    match /workspaces/{owner}/drafts/profile {
+      allow get: if isOwner(owner);
+      allow create, update: if isOwner(owner) && validDraft(request.resource.data, owner);
+      // Do not leave a published profile orphaned after deleting a draft.
+      allow delete: if isOwner(owner)
+        && !existsAfter(/databases/$(database)/documents/publishedProfiles/$(owner));
+    }
+    match /publishedProfiles/{owner} {
+      // Public lookup only; no collection listing. Never store private fields here.
+      allow get: if true;
+      allow create, update: if isOwner(owner) && validSnapshot(request.resource.data, owner)
+        && existsAfter(/databases/$(database)/documents/workspaces/$(owner)/drafts/profile)
+        && matchesDraft(request.resource.data, owner);
+      allow delete: if isOwner(owner);
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
