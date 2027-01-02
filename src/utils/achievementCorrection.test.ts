@@ -16,7 +16,7 @@ describe('documented legacy achievement correction', () => {
       id: legacy.id,
       title: 'Finalist in Smart India Hackathon 2017',
       organization: legacy.organization,
-      year: 2017,
+      year: '2017',
     });
     expect(correctLegacyAchievement(legacy).description).not.toContain('runner-up');
   });
