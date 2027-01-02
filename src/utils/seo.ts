@@ -72,16 +72,39 @@ export function updateSEOMetadata(metadata: SEOMetadata) {
 
   // Structured data for schema.org
   if (metadata.publishedDate || metadata.modifiedDate) {
-    const structuredData = {
+    const script = document.querySelector('script[type="application/ld+json"]');
+    const existing = readProfilePage(script?.textContent);
+    const url = metadata.canonicalUrl || existing?.url || window.location.origin;
+    updateStructuredData({
       '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: 'Nimish Vishnoi',
-      jobTitle: 'Staff Engineer',
-      url: window.location.origin,
+      '@type': 'ProfilePage',
+      ...existing,
+      url,
+      mainEntity: {
+        '@type': 'Person',
+        ...existing?.mainEntity,
+        ...(metadata.author && { name: metadata.author }),
+      },
       ...(metadata.publishedDate && { datePublished: metadata.publishedDate }),
       ...(metadata.modifiedDate && { dateModified: metadata.modifiedDate }),
-    };
-    updateStructuredData(structuredData);
+    });
+  }
+}
+
+interface ProfilePageData {
+  '@type': 'ProfilePage';
+  url?: string;
+  mainEntity?: Record<string, unknown>;
+}
+
+function readProfilePage(text?: string | null): ProfilePageData | undefined {
+  try {
+    const data = JSON.parse(text || '{}');
+    return data?.['@type'] === 'ProfilePage' && data.mainEntity?.['@type'] === 'Person'
+      ? data
+      : undefined;
+  } catch {
+    return undefined;
   }
 }
 

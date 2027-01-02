@@ -26,7 +26,7 @@
       http-equiv="Content-Security-Policy"
       content="
       default-src 'self';
-      script-src 'self' 'sha256-tstFnYpImfpYC2H/ZmZlYn7Logmt4Nvjfs30/Vkfg1k=' 'sha256-d7Bs8m/xRzB89lNfaR9afE97hMdAj3nk8x/S8x5HI1M=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com;
+      script-src 'self' 'sha256-tstFnYpImfpYC2H/ZmZlYn7Logmt4Nvjfs30/Vkfg1k=' 'sha256-UU2IrNi8EvIK0NFZaqgj15qXO25kt66IyPQk/bVpYXQ=' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com;
       script-src-attr 'none';
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       img-src 'self' data: https: https://lh3.googleusercontent.com;
@@ -140,51 +140,57 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Nimish Vishnoi",
-        "jobTitle": "Staff Engineer",
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Nagarro"
-        },
-        "description": "Staff Engineer at Nagarro with 8+ years across C#/.NET, React, AWS, technical leadership and reliable delivery. Explore selected projects, experience and skills.",
+        "@type": "ProfilePage",
+        "@id": "https://nimishvishnoi.github.io/#profile",
         "url": "https://nimishvishnoi.github.io/",
-        "image": "https://nimishvishnoi.github.io/profile.jpg",
-        "sameAs": [
-          "https://github.com/nimishvishnoi",
-          "https://linkedin.com/in/nimishvishnoi",
-          "https://twitter.com/NimishVishnoi"
-        ],
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Noida",
-          "addressRegion": "Uttar Pradesh",
-          "addressCountry": "India"
-        },
-        "knowsAbout": [
-          "Full-Stack Development",
-          "React",
-          "TypeScript",
-          "C#",
-          ".NET Core",
-          "Python",
-          "AWS",
-          "Azure",
-          "DevOps",
-          "Azure Pipelines",
-          "TeamCity",
-          "Site Reliability Engineering",
-          "SQL Server",
-          "PostgreSQL",
-          "MongoDB"
-        ],
-        "hasOccupation": {
-          "@type": "Occupation",
-          "name": "Software Engineer",
-          "occupationLocation": {
-            "@type": "City",
-            "name": "Noida",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://nimishvishnoi.github.io/#person",
+          "name": "Nimish Vishnoi",
+          "jobTitle": "Staff Engineer",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Nagarro"
+          },
+          "description": "Staff Engineer at Nagarro with 8+ years across C#/.NET, React, AWS, technical leadership and reliable delivery. Explore selected projects, experience and skills.",
+          "url": "https://nimishvishnoi.github.io/",
+          "image": "https://nimishvishnoi.github.io/profile.jpg",
+          "sameAs": [
+            "https://github.com/nimishvishnoi",
+            "https://linkedin.com/in/nimishvishnoi",
+            "https://twitter.com/NimishVishnoi"
+          ],
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Noida",
+            "addressRegion": "Uttar Pradesh",
             "addressCountry": "India"
+          },
+          "knowsAbout": [
+            "Full-Stack Development",
+            "React",
+            "TypeScript",
+            "C#",
+            ".NET Core",
+            "Python",
+            "AWS",
+            "Azure",
+            "DevOps",
+            "Azure Pipelines",
+            "TeamCity",
+            "Site Reliability Engineering",
+            "SQL Server",
+            "PostgreSQL",
+            "MongoDB"
+          ],
+          "hasOccupation": {
+            "@type": "Occupation",
+            "name": "Software Engineer",
+            "occupationLocation": {
+              "@type": "City",
+              "name": "Noida",
+              "addressCountry": "India"
+            }
           }
         }
       }

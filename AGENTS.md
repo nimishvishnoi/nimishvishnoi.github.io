@@ -9,6 +9,33 @@ This is a **production-grade personal portfolio website** for a Staff Engineer, 
 - Production: https://nimishvishnoi.github.io
 - Repository: https://github.com/nimishvishnoi/nimishvishnoi.github.io
 
+## Portfolio Platform Change Protocol
+
+These guardrails apply to any work on identity, content lifecycle, public exports,
+assistant context, integrations or a second portfolio owner.
+
+- Read [the staged portfolio platform plan](docs/portfolio-platform-plan.md)
+  before proposing or implementing one of these changes. Its target design is a
+  proposal, not a description of capabilities already deployed.
+- Identify the current code/data source and the affected audience before editing.
+  For live content, Firestore currently takes precedence over the bundled JSON;
+  Worker context, static PDFs and crawler artifacts can lag independently.
+- Treat imported records, connector results, generated biographies, and
+  résumé claims as untrusted candidates. Verify source evidence, retain uncertain
+  fields as private drafts, and never invent metrics, skills, dates or credentials.
+  Existing personal details and contact choices are not blanket permission to
+  publish more. Do not infer professional use of a technology from this repo's
+  delivery tooling.
+- Keep owner data isolated. Never introduce a second owner into the current
+  shared public collections or global admin model without an emulator-tested
+  owner-scoped read/write design. Draft, rejected, private and unpublished data
+  must never flow into public snapshots, exports, metadata, AI context or logs.
+- Default changes to an isolated branch. Do not merge, deploy, seed production data,
+  alter credentials or publish/promote an owner profile without explicit approval.
+  A passing build alone is not evidence of security, publication or live freshness.
+- Run the targeted validation plus the existing PR checks, and report the exact
+  revision, observed outcomes, evidence gaps and the next gated decision.
+
 ## Quick Start Commands
 
 ```bash

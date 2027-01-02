@@ -1,3 +1,4 @@
+import { PortfolioDataExport } from './PortfolioDataExport';
 /**
  * ContentEditor — full CRUD admin panel for all portfolio content.
  * Reads from and writes to Firestore.
@@ -331,6 +332,8 @@ export function ContentEditor() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Content Manager</h1>
+
+      <PortfolioDataExport />
 
       {/* Section tabs */}
       <div className="flex flex-wrap gap-2">
